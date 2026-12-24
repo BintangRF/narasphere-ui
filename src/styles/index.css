@@ -1,0 +1,318 @@
+/*
+ * Theme + utilities only, no Preflight (CSS reset), so importing the
+ * library stylesheet does not restyle the consuming application.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "../components";
+@source "../lib";
+@source "../form";
+
+/*
+ * Design tokens. The CSS variables of the library are for COLOR only, so a
+ * theme is just a different set of values. Sizes (height, width, font size,
+ * spacing, thickness, corners) are not variables: each component sets its own,
+ * phone first (`text-xs sm:text-sm`), and an app changes one with a class in
+ * `className`. See the Customizing page.
+ *
+ * The selectors are wrapped in :where() so they have specificity zero: the
+ * app's own `:root { --ui-primary: ... }` wins whether it loads before or
+ * after this file.
+ */
+:where(:root, [data-theme="light"], .light) {
+  --ui-primary: #284062;
+  --ui-primary-hover: #1e3049; /* derived from --ui-primary, see below */
+  --ui-primary-soft: #dde3ec; /* selected range, soft highlights; derived too */
+  --ui-primary-fg: #ffffff; /* text and icons on a primary background */
+
+  --ui-bg: #ffffff; /* control and card surface */
+  --ui-bg-muted: #f9fafb; /* disabled surface */
+  --ui-bg-subtle: #f3f4f6; /* hover, chips, secondary button */
+  --ui-bg-strong: #e5e7eb; /* tracks, dividers, pressed */
+  --ui-fg: #111827; /* main text */
+  --ui-fg-label: #374151; /* labels */
+  --ui-fg-muted: #6b7280; /* hints, descriptions */
+  --ui-fg-subtle: #9ca3af; /* placeholders, icons */
+  --ui-border: #d1d5db; /* control borders */
+  --ui-border-subtle: #e5e7eb; /* card / popover borders, dividers */
+  --ui-scroll-thumb: #c4c9d2; /* scrollbar thumb */
+  --ui-scroll-thumb-hover: #9ca3af; /* scrollbar thumb while hovering the scroll area */
+  --ui-danger: #dc2626; /* error text and borders */
+  --ui-danger-solid: #dc2626; /* danger button background */
+  --ui-danger-solid-hover: #b91c1c; /* derived from --ui-danger-solid, see below */
+  --ui-danger-fg: #ffffff; /* text on the danger button */
+  --ui-info: #2563eb; /* info icon, border and tint (Alert, Toast) */
+  --ui-success: #15803d; /* success icon, border and tint (Alert, Toast) */
+  --ui-warning: #b45309; /* warning icon, border and tint (Alert, Toast) */
+  --ui-overlay: rgb(0 0 0 / 0.5); /* backdrop behind a Dialog */
+
+  /* Series of the charts, in this order (never cycled; checked for color
+     blindness on the white surface). A chart with one series uses --ui-primary. */
+  --ui-chart-1: #257de0;
+  --ui-chart-2: #f47230;
+  --ui-chart-3: #00b894;
+  --ui-chart-4: #f2a600;
+  --ui-chart-5: #ee7fac;
+  --ui-chart-6: #008a17;
+  --ui-chart-7: #6a4ce2;
+  --ui-chart-8: #ec4647;
+}
+
+/* An explicit light scope resets the color-scheme of a dark page around it. */
+:where([data-theme="light"], .light) {
+  color-scheme: light;
+}
+
+/* Dark theme: on <html> or any wrapper element (scoped themes work too). */
+:where([data-theme="dark"], .dark) {
+  --ui-primary: #4a6aa6; /* white text passes WCAG AA (5.4:1) */
+  --ui-primary-hover: #5878b4;
+  --ui-primary-soft: #23324f;
+
+  --ui-bg: #111827;
+  --ui-bg-muted: #1a2232;
+  --ui-bg-subtle: #1f2937;
+  --ui-bg-strong: #374151;
+  --ui-fg: #f9fafb;
+  --ui-fg-label: #e5e7eb;
+  --ui-fg-muted: #9ca3af;
+  --ui-fg-subtle: #6b7280;
+  --ui-border: #374151;
+  --ui-border-subtle: #273244;
+  --ui-scroll-thumb: #4b5563;
+  --ui-scroll-thumb-hover: #6b7280;
+  --ui-danger: #f87171;
+  --ui-danger-solid: #dc2626;
+  --ui-danger-solid-hover: #b91c1c;
+  --ui-info: #60a5fa;
+  --ui-success: #4ade80;
+  --ui-warning: #fbbf24;
+  --ui-overlay: rgb(0 0 0 / 0.65);
+  /* The same eight hues, stepped for the dark surface. */
+  --ui-chart-1: #338ced;
+  --ui-chart-2: #e76624;
+  --ui-chart-3: #00a888;
+  --ui-chart-4: #d28e05;
+  --ui-chart-5: #e24d8b;
+  --ui-chart-6: #0aac23;
+  --ui-chart-7: #9887ef;
+  --ui-chart-8: #eb6263;
+
+  color-scheme: dark;
+}
+
+/*
+ * Hover, soft and text colors follow --ui-primary (and --ui-danger-solid), so
+ * an app that changes the brand color changes ONE variable. The hex values
+ * above are the fixed fallback for browsers without color-mix(), and an app can
+ * still set --ui-primary-hover, --ui-primary-soft or --ui-primary-fg itself.
+ *
+ * The values are computed on the element that declares them (the root, or a
+ * data-theme / .light / .dark wrapper). A wrapper that only sets --ui-primary
+ * does not get new derived colors, unless it also has the `data-ui-color`
+ * attribute: every component's `color` prop sets it together with
+ * --ui-primary, so a colored component, and everything inside it, follows.
+ */
+@supports (color: color-mix(in srgb, red, blue)) {
+  :where(:root, [data-theme="light"], .light, [data-ui-color]) {
+    --ui-primary-hover: color-mix(in srgb, var(--ui-primary) 75%, black);
+    --ui-primary-soft: color-mix(
+      in srgb,
+      var(--ui-primary) 14.5%,
+      var(--ui-bg)
+    );
+    --ui-danger-solid-hover: color-mix(
+      in srgb,
+      var(--ui-danger-solid) 84%,
+      black
+    );
+  }
+  :where([data-theme="dark"], .dark) {
+    --ui-primary-hover: color-mix(in srgb, var(--ui-primary) 90%, white);
+    --ui-primary-soft: color-mix(
+      in srgb,
+      var(--ui-primary) 31.6%,
+      var(--ui-bg)
+    );
+    --ui-danger-solid-hover: color-mix(
+      in srgb,
+      var(--ui-danger-solid) 84%,
+      black
+    );
+  }
+}
+
+/*
+ * A colored element (the `color` prop) picks the light or the dark mix by the
+ * color-scheme it is in, which the nearest data-theme / .light / .dark scope
+ * sets, so a light section inside a dark page (or the reverse) is right too.
+ * Without light-dark() it keeps the light mix above.
+ */
+@supports (color: light-dark(red, blue)) and
+  (color: color-mix(in srgb, red, blue)) {
+  :where([data-ui-color]) {
+    --ui-primary-hover: light-dark(
+      color-mix(in srgb, var(--ui-primary) 75%, black),
+      color-mix(in srgb, var(--ui-primary) 90%, white)
+    );
+    --ui-primary-soft: light-dark(
+      color-mix(in srgb, var(--ui-primary) 14.5%, var(--ui-bg)),
+      color-mix(in srgb, var(--ui-primary) 31.6%, var(--ui-bg))
+    );
+  }
+}
+
+/*
+ * Text on a primary background: white or black, whichever has more contrast
+ * with --ui-primary (at least 4.5:1 for any color). It is picked from the
+ * relative luminance of --ui-primary with relative color syntax: 0.179 is the
+ * luminance where white and black give the same contrast. Browsers without it
+ * keep the white above.
+ */
+@supports (color: color(from red xyz-d65 x y z)) {
+  :where(
+    :root,
+    [data-theme="light"],
+    .light,
+    [data-theme="dark"],
+    .dark,
+    [data-ui-color]
+  ) {
+    --ui-primary-fg: color(
+      from var(--ui-primary) xyz-d65
+        calc(clamp(0, (0.179 - y) * 1000, 1) * 0.9505)
+        clamp(0, (0.179 - y) * 1000, 1)
+        calc(clamp(0, (0.179 - y) * 1000, 1) * 1.089)
+    );
+  }
+}
+
+/*
+ * Slim, quiet scrollbar for every scrollable part of the library (textarea,
+ * dropdown lists, time columns, calendar popover): a thin rounded thumb on a
+ * transparent track, no arrow buttons, a little darker while the area is
+ * hovered. Add the `ui-scroll` class to any scrollable element to reuse it.
+ *
+ * Chrome, Edge and Safari use the ::-webkit-scrollbar rules. Chrome ignores
+ * them as soon as scrollbar-width or scrollbar-color is set, so those two
+ * standard properties are applied to Firefox only.
+ */
+@utility ui-scroll {
+  &::-webkit-scrollbar {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+  &::-webkit-scrollbar-track,
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-button {
+    display: none;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--ui-scroll-thumb);
+    background-clip: content-box;
+    border: 0.1875rem solid transparent;
+    border-radius: 9999px;
+  }
+  &:hover::-webkit-scrollbar-thumb {
+    background-color: var(--ui-scroll-thumb-hover);
+  }
+  /* Textarea resize grip: two small diagonal lines that read on light and dark. */
+  &::-webkit-resizer {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M9 4 4 9M9 7 7 9' stroke='%239ca3af' stroke-width='1' stroke-linecap='round' fill='none'/%3E%3C/svg%3E")
+      no-repeat center / 0.625rem 0.625rem;
+  }
+
+  @supports (-moz-appearance: none) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-scroll-thumb) transparent;
+    &:hover {
+      scrollbar-color: var(--ui-scroll-thumb-hover) transparent;
+    }
+  }
+}
+
+/*
+ * Enter and exit animations of Dialog and Toaster. The components only use
+ * them when the user has not asked for reduced motion (`motion-safe:`), and
+ * they wait for the exit animation to end before removing the element.
+ */
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ui-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ui-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.97);
+  }
+}
+@keyframes ui-pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.97);
+  }
+}
+@keyframes ui-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+@keyframes ui-slide-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+@keyframes ui-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+@keyframes ui-slide-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--ui-toast-offset, 0.75rem));
+  }
+}
+@keyframes ui-toast-out {
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@keyframes ui-toast-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Indeterminate Progress: a bar (40% of the track) that slides across it. */
+@keyframes ui-progress-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}

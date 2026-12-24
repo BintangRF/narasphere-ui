@@ -5,14 +5,27 @@
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./form": {
-      "import": "./dist/form.js",
-      "require": "./dist/form.cjs"
+      "import": {
+        "types": "./dist/form.d.ts",
+        "default": "./dist/form.js"
+      },
+      "require": {
+        "types": "./dist/form.d.cts",
+        "default": "./dist/form.cjs"
+      }
     },
     "./style.css": "./dist/style.css"
   },
@@ -23,10 +36,13 @@
     "dev": "vite",
     "build": "vite build",
     "test": "node --test \"scripts/**/*.test.mjs\"",
+    "test:e2e": "node --test --test-concurrency=1 --test-timeout=900000 \"e2e/**/*.test.mjs\"",
+    "types": "node scripts/gen-types.mjs",
+    "types:check": "node scripts/check-types.mjs",
     "size": "node scripts/size.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepublishOnly": "npm test && npm run build && npm run size -- --check",
+    "prepublishOnly": "npm test && npm run types:check && npm run build && npm run size -- --check",
     "docs:dev": "vite docs",
     "docs:build": "vite build docs",
     "docs:preview": "vite preview docs"
@@ -39,7 +55,10 @@
   "devDependencies": {
     "@hookform/resolvers": "^7.0.8",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "playwright": "^1.62.1",
     "postcss": "^8.5.33",
     "prettier": "^3.10.1",
     "prism-react-renderer": "^2.4.1",
@@ -47,6 +66,7 @@
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.92.0",
     "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
     "vite": "^8.3.8",
     "zod": "^4.6.7"
   },

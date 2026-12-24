@@ -1,0 +1,60 @@
+@import "tailwindcss" source(none);
+
+@source "./";
+
+/* `dark:` follows the library's theme attribute (set by <ThemeProvider>). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-brand: #284062;
+  --color-brand-soft: #e8edf4;
+  --color-brand-light: #9db7e6;
+  --font-sans:
+    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white font-sans text-slate-700 antialiased dark:bg-slate-950 dark:text-slate-300;
+  }
+}
+
+/*
+ * Prose helpers for documentation pages. Kept in the components layer so
+ * utility classes (e.g. `m-0` inside component previews) still win.
+ */
+@layer components {
+  .doc h1 {
+    @apply mb-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-slate-50;
+  }
+  .doc h2 {
+    @apply mt-12 mb-4 scroll-mt-20 border-b border-slate-200 pb-2 text-2xl font-semibold tracking-tight text-slate-900 dark:border-slate-800 dark:text-slate-50;
+  }
+  .doc h3 {
+    @apply mt-8 mb-3 scroll-mt-20 text-lg font-semibold text-slate-900 dark:text-slate-100;
+  }
+  .doc p {
+    @apply my-4 leading-7;
+  }
+  .doc ul {
+    @apply my-4 list-disc space-y-2 pl-6;
+  }
+  .doc ol {
+    @apply my-4 list-decimal space-y-2 pl-6;
+  }
+  .doc a:not(.no-underline) {
+    @apply font-medium text-brand underline underline-offset-4 hover:text-slate-900 dark:text-brand-light dark:hover:text-white;
+  }
+  .doc .lead {
+    @apply text-lg text-slate-500 dark:text-slate-400;
+  }
+  .doc strong {
+    @apply text-slate-900 dark:text-slate-100;
+  }
+}

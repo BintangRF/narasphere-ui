@@ -1,0 +1,127 @@
+[
+  {
+    "file": "alert/AlertFormRHF.jsx",
+    "codes": ["TS2810"],
+    "reason": "new Promise(resolve) called with no value: JS needs a JSDoc hint"
+  },
+  {
+    "file": "alert/AlertOnClick.jsx",
+    "codes": ["TS2810"],
+    "reason": "same"
+  },
+  {
+    "file": "alert/AlertFormValidation.jsx",
+    "codes": ["TS2339"],
+    "reason": "errors starts as {} in plain JS"
+  },
+  {
+    "file": "form/PlainState.jsx",
+    "codes": ["TS2339"],
+    "reason": "errors starts as {} in plain JS"
+  },
+  {
+    "file": "forms/ServerError.jsx",
+    "codes": ["TS2554"],
+    "reason": "the example's own login() stub takes no arguments"
+  },
+  {
+    "file": "badge/BadgeAppearances.jsx",
+    "codes": ["TS2322"],
+    "reason": "an array of strings is not a list of literal types in JS"
+  },
+  {
+    "file": "tooltip/TooltipSides.jsx",
+    "codes": ["TS2322"],
+    "reason": "same"
+  },
+  {
+    "file": "toast/ToastPosition.jsx",
+    "codes": ["TS2322"],
+    "reason": "same"
+  },
+  {
+    "file": "progress/ProgressThresholds.jsx",
+    "codes": ["TS2322"],
+    "reason": "same"
+  },
+  {
+    "file": "timeline/TimelineBasic.jsx",
+    "codes": ["TS2322"],
+    "reason": "same"
+  },
+  {
+    "file": "timeline/TimelineIcons.jsx",
+    "codes": ["TS2322"],
+    "reason": "same"
+  },
+  {
+    "file": "timeline/TimelineStatus.jsx",
+    "codes": ["TS2322"],
+    "reason": "same"
+  },
+  {
+    "file": "navmenu/NavMenuBasic.jsx",
+    "codes": ["TS2322"],
+    "reason": "same (type: string in a list of entries)"
+  },
+  {
+    "file": "theming/ThemeScoped.jsx",
+    "codes": ["TS2559"],
+    "reason": "a CSS variable in style needs a cast in TS"
+  },
+  {
+    "file": "dropdownmenu/DropdownMenuChecks.jsx",
+    "codes": ["TS2322"],
+    "reason": "type: \"checkbox\" built in a .map() is a string in JS"
+  },
+  {
+    "file": "datatable/DataTableBasic.jsx",
+    "codes": ["TS2322"],
+    "reason": "align: \"end\" in a plain JS array of columns is inferred as string, not the literal type"
+  },
+  {
+    "file": "chart/BarChartSeries.jsx",
+    "codes": ["TS2322"],
+    "reason": "useState(\"vertical\") is a string, not the literal type orientation takes"
+  },
+  {
+    "file": "kanban/KanbanCards.jsx",
+    "codes": ["TS2322"],
+    "reason": "priority: \"high\" and variant: \"danger\" in a plain JS array are inferred as string, not the literal type"
+  },
+  {
+    "file": "datatable/DataTableLayout.jsx",
+    "codes": ["TS2322"],
+    "reason": "pin: \"start\" and align: \"end\" in a plain JS array of columns are inferred as string, not the literal type"
+  },
+  {
+    "file": "datatable/DataTableViews.jsx",
+    "codes": ["TS2322"],
+    "reason": "align: \"end\" and filter: \"select\" in a plain JS array of columns are inferred as string, not the literal type"
+  },
+  {
+    "file": "datatable/DataTableRows.jsx",
+    "codes": ["TS2322"],
+    "reason": "align: \"end\" in a plain JS array of columns is inferred as string, not the literal type"
+  },
+  {
+    "file": "datatable/DataTableServer.jsx",
+    "codes": ["TS2322"],
+    "reason": "align: \"end\" in a plain JS array of columns is inferred as string, not the literal type"
+  },
+  {
+    "file": "datatable/DataTableUrl.jsx",
+    "codes": ["TS2322"],
+    "reason": "align: \"end\" in a plain JS array of columns is inferred as string, not the literal type"
+  },
+  {
+    "file": "datatable/DataTableLarge.jsx",
+    "codes": ["TS2322"],
+    "reason": "align or filter in a plain JS array of columns is inferred as string, not the literal type"
+  },
+  {
+    "file": "datatable/DataTableNextPage.jsx",
+    "codes": ["TS2322"],
+    "reason": "align or filter in a plain JS array of columns is inferred as string, not the literal type"
+  }
+]
