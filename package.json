@@ -43,6 +43,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepublishOnly": "npm test && npm run types:check && npm run build && npm run size -- --check",
+    "build:docs": "vite build --mode docs",
     "docs:dev": "vite docs",
     "docs:build": "vite build docs",
     "docs:preview": "vite preview docs"
