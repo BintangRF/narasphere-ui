@@ -372,7 +372,9 @@ export interface DataTableColumn<Row = any> {
   pin?: "start" | "end";
   /** @default true */
   wrap?: boolean;
-  className?: string;
+  /** Classes of the cells; a function colors single cells by their value. */
+  className?:
+    string | ((value: any, row: Row, info: { index: number }) => string);
   headerClassName?: string;
   footer?: (info: { rows: Row[]; allRows?: Row[] }) => ReactNode;
   /** Whether the column is in the "Group by" menu; the default follows the table's `groupBy`. */
