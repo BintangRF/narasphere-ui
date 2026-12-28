@@ -102,9 +102,15 @@ const columnRows = [
       "Set false to keep each cell on one line, cut with an ellipsis (give the column a maxWidth).",
   },
   {
-    name: "className, headerClassName",
+    name: "className",
+    type: "string | ((value, row, { index }) => string)",
+    description:
+      "Extra classes for the cells of the column. A function colors single cells by their value.",
+  },
+  {
+    name: "headerClassName",
     type: "string",
-    description: "Extra classes for the cells and for the header cell.",
+    description: "Extra classes for the header cell.",
   },
   {
     name: "footer",
@@ -306,6 +312,13 @@ export const tableDocs = [
         name: "tableClassName",
         type: "string",
         description: "Extra classes for the table element itself.",
+      },
+      {
+        name: "striped",
+        type: "boolean",
+        default: "true",
+        description:
+          "Shades every other row of the body. The shade is see-through: the background of a col, a row or a cell that you set still shows.",
       },
       {
         name: "TableRow selected",
@@ -786,6 +799,13 @@ const adapter = {
         type: "(row: any, event, index: number) => void",
         description:
           "Called when a row is clicked, but not a link, button or field inside it.",
+      },
+      {
+        name: "striped",
+        type: "boolean",
+        default: "true",
+        description:
+          "Shades every other row of the page. rowClassName and the className of a column still set their own colors. Cards are not striped.",
       },
       {
         name: "rowClassName",

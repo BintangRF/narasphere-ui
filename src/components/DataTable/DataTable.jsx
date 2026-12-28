@@ -155,8 +155,14 @@ const sizeStyle = (col) =>
 
 // A pinned cell sticks to its edge and needs its own background, so what
 // scrolls under it is hidden.
+// The colors are the opaque twins of the see-through stripe and hover of a row.
+// The resting color is a plain class, so hover and selected win over it.
 const stickyData =
-  "sticky z-[1] bg-(--ui-bg) group-hover/row:bg-(--ui-bg-muted) group-data-selected/row:bg-(--ui-primary-soft)";
+  "sticky z-[1] bg-(--ui-bg) group-hover/row:bg-[color-mix(in_oklab,var(--ui-fg)_8%,var(--ui-bg))] group-data-selected/row:bg-(--ui-primary-soft)";
+const stripedStickyData = cn(
+  stickyData.replace(" bg-(--ui-bg)", ""),
+  "bg-[color-mix(in_oklab,var(--ui-fg)_4%,var(--ui-bg))]",
+);
 // Where a pinned column sticks: `left` or `right`, in rem from that edge. A
 // pinned column that has a width in rem is exactly that wide (the others
 // stick after it, so it cannot give way to the content or to the table).
@@ -192,12 +198,14 @@ const DataRow = /* @__PURE__ */ memo(function DataRow({
   expanded,
   rowSelectable,
   extraClass,
+  stripe,
   ctx,
 }) {
   const lead = (ctx.selectable ? 1 : 0) + (ctx.renderExpanded ? 1 : 0);
   const expandedId = `${ctx.uid}-${id}-details`;
   const dense = ctx.dense;
-  const stuck = ctx.pinnedStart ? stickyData : null;
+  const pinned = stripe && !selected ? stripedStickyData : stickyData;
+  const stuck = ctx.pinnedStart ? pinned : null;
   return (
     <Fragment>
       <TableRow
@@ -206,7 +214,11 @@ const DataRow = /* @__PURE__ */ memo(function DataRow({
         onClick={
           ctx.onRowClick ? (e) => ctx.onRowClick(e, row, index) : undefined
         }
-        className={cn(ctx.onRowClick && "cursor-pointer", extraClass)}
+        className={cn(
+          stripe && !selected && "bg-(--ui-fg)/4",
+          ctx.onRowClick && "cursor-pointer",
+          extraClass,
+        )}
       >
         {ctx.renderExpanded && (
           <TableCell
@@ -258,8 +270,10 @@ const DataRow = /* @__PURE__ */ memo(function DataRow({
               className={cn(
                 col.wrap === false && "truncate",
                 ctx.fixed && "overflow-hidden",
-                pin && stickyData,
-                col.className,
+                pin && pinned,
+                typeof col.className === "function"
+                  ? col.className(value, row, { index })
+                  : col.className,
               )}
             >
               {col.cell
@@ -272,7 +286,7 @@ const DataRow = /* @__PURE__ */ memo(function DataRow({
           <TableCell
             align="end"
             dense={dense}
-            className={cn(LEAD, ctx.pinnedEnd && stickyData)}
+            className={cn(LEAD, ctx.pinnedEnd && pinned)}
             style={ctx.pinnedEnd ? { right: 0 } : undefined}
           >
             <RowActions row={row} ctx={ctx} />
@@ -542,6 +556,7 @@ const DataTable = /* @__PURE__ */ forwardRef(function DataTable(
     rowActions,
     onRowClick,
     rowClassName,
+    striped = true,
 
     emptyState,
     emptyText = "—",
@@ -1160,6 +1175,7 @@ const DataTable = /* @__PURE__ */ forwardRef(function DataTable(
             ? rowClassName(row, i)
             : rowClassName
         }
+        stripe={striped && i % 2 === 1}
         ctx={ctx}
       />
     );
@@ -1546,6 +1562,7 @@ const DataTable = /* @__PURE__ */ forwardRef(function DataTable(
         </>
       ) : (
         <Table
+          striped={false}
           ref={tableRef}
           aria-label={label}
           className={className}

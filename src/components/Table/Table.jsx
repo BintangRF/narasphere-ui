@@ -27,10 +27,22 @@ const line =
  * `sticky` too: it is on by default, and only shows when the box has a height.
  * Both also take `dense`, for less space above and below the text.
  *
+ * The rows of the body are striped (`striped={false}` turns that off). The
+ * stripe is see-through, so the background of a `col`, a row or a cell that
+ * you set still shows.
+ *
  * State attributes: data-selected on a row.
  */
 const Table = /* @__PURE__ */ forwardRef(function Table(
-  { className = "", tableClassName, color, style, children, ...props },
+  {
+    className = "",
+    tableClassName,
+    striped = true,
+    color,
+    style,
+    children,
+    ...props
+  },
   ref,
 ) {
   return (
@@ -45,6 +57,7 @@ const Table = /* @__PURE__ */ forwardRef(function Table(
         ref={ref}
         className={cn(
           "m-0 w-full border-separate border-spacing-0 text-left text-(--ui-fg)",
+          striped && "[:where(&>tbody>tr:nth-child(even))]:bg-(--ui-fg)/4",
           tableClassName,
         )}
         {...props}
@@ -92,7 +105,7 @@ const TableRow = /* @__PURE__ */ forwardRef(function TableRow(
       aria-selected={selected || undefined}
       data-selected={selected ? "" : undefined}
       className={cn(
-        "group/row transition-colors hover:bg-(--ui-bg-muted) data-selected:bg-(--ui-primary-soft) [&:last-child>td]:border-b-0",
+        "group/row transition-colors hover:bg-(--ui-fg)/8 data-selected:bg-(--ui-primary-soft) [&:last-child>td]:border-b-0",
         className,
       )}
       {...props}

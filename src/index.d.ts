@@ -1886,6 +1886,8 @@ export declare const Accordion: ForwardRefExoticComponent<
 
 export interface TableOwn {
   tableClassName?: string;
+  /** @default true */
+  striped?: boolean;
   className?: string;
   color?: string;
 }
@@ -1955,6 +1957,8 @@ export interface DataTableOwn {
   renderExpanded?: (row: any) => ReactNode;
   rowActions?: (row: any) => DropdownMenuEntry[];
   onRowClick?: (row: any, event: SyntheticEvent, index: number) => void;
+  /** @default true */
+  striped?: boolean;
   rowClassName?: string | ((row: any, index: number) => string);
   /** @default false */
   stickyFirstColumn?: boolean;
@@ -2741,7 +2745,9 @@ export interface DataTableColumn<Row = any> {
   pin?: "start" | "end";
   /** @default true */
   wrap?: boolean;
-  className?: string;
+  /** Classes of the cells; a function colors single cells by their value. */
+  className?:
+    string | ((value: any, row: Row, info: { index: number }) => string);
   headerClassName?: string;
   footer?: (info: { rows: Row[]; allRows?: Row[] }) => ReactNode;
   /** Whether the column is in the "Group by" menu; the default follows the table's `groupBy`. */

@@ -8,6 +8,7 @@ One standard for customizing and theming, for every component. **Theming is colo
 
 ### Changed
 
+- **`Table` and `DataTable` rows are striped by default** (`striped={false}` turns it off). A background set on a column, a row or a cell still shows. A `DataTable` column `className` can also be a function, `(value, row, { index }) => string`, to color single cells.
 - **A long panel can be scrolled with the keyboard again.** The shared placement code measured the panel again on every scroll, including the scroll of the panel's own content, and that reset it to the top. It now ignores the panel's own scrolling and keeps the scroll position while it measures.
 - **`className` lands on the component itself, the part you see. `wrapperClassName` lands on the whole field (label, box and hint).** The two never land on the same element, and every component says so in its props table.
   - On `Input`, `PasswordInput`, `NumberInput`, `CurrencyInput`, `SearchInput`, `Select`, `SelectDropdown`, `SearchSelect`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimePicker`, `PhoneInput` and `TagInput`, `className` is the bordered box, so a height, a width, a border, a corner or a text size changes the box you see. Before, it was the native element inside the box (`Input`, `Select`, `NumberInput`) or the same element as `wrapperClassName` (the others).
