@@ -123,5 +123,10 @@
     "file": "datatable/DataTableNextPage.jsx",
     "codes": ["TS2322"],
     "reason": "align or filter in a plain JS array of columns is inferred as string, not the literal type"
+  },
+  {
+    "file": "datatable/DataTableTwo.jsx",
+    "codes": ["TS2322"],
+    "reason": "align: \"end\" in a plain JS array of columns is inferred as string, not the literal type"
   }
 ]
