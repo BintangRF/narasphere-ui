@@ -2,6 +2,7 @@ import { forwardRef, useMemo } from "react";
 import { accent } from "../../lib/accent";
 import { cn } from "../../lib/cn";
 import { areaPath, linePath, num, sparkPoints, sparkSummary } from "./scale";
+import { useLabels, useLocale } from "../../lib/labels";
 
 /**
  * Sparkline: a tiny chart with no axes, for a trend in a table cell or beside
@@ -24,7 +25,7 @@ const Sparkline = /* @__PURE__ */ forwardRef(function Sparkline(
     min,
     max,
     label,
-    locale,
+    locale: localeProp,
     endDot = true,
     className = "",
     color,
@@ -38,7 +39,9 @@ const Sparkline = /* @__PURE__ */ forwardRef(function Sparkline(
     [data, min, max],
   );
   const last = [...points].reverse().find(Boolean);
-  const text = label ?? sparkSummary(data, locale);
+  const locale = useLocale(localeProp);
+  const { summary } = useLabels("Sparkline", {});
+  const text = label ?? sparkSummary(data, locale, summary);
   const bars = type === "bar";
 
   let bar = null;

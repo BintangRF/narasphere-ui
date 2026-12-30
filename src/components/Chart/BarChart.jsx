@@ -10,6 +10,7 @@ import {
   seriesColor,
   share,
 } from "./scale";
+import { useLabels, useLocale } from "../../lib/labels";
 
 const grid = "absolute border-0 border-solid border-(--ui-border-subtle)";
 const tickText = "text-xs tabular-nums text-(--ui-fg-muted)";
@@ -47,7 +48,7 @@ const BarChart = /* @__PURE__ */ forwardRef(function BarChart(
     target,
     targetLabel,
     showValues = false,
-    locale,
+    locale: localeProp,
     formatValue,
     label,
     className = "",
@@ -59,6 +60,8 @@ const BarChart = /* @__PURE__ */ forwardRef(function BarChart(
   ref,
 ) {
   const horizontal = orientation === "horizontal";
+  const locale = useLocale(localeProp);
+  const { valueLabel } = useLabels("BarChart", { valueLabel: "Value" });
   const fmt = formatValue ?? ((v) => new Intl.NumberFormat(locale).format(v));
   const [active, setActive] = useState(null);
 
@@ -457,7 +460,7 @@ const BarChart = /* @__PURE__ */ forwardRef(function BarChart(
 
       <DataTableView
         caption={label}
-        head={["", ...defs.map((s) => s.name ?? "Value")]}
+        head={["", ...defs.map((s) => s.name ?? valueLabel)]}
         rows={rows.map((r) => [r.label, ...r.values.map((v) => fmt(v))])}
       />
     </figure>

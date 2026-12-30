@@ -54,25 +54,25 @@ test(
 test(
   "Pagination: page size keeps the first row on screen, summary follows",
   withPage("/components/pagination", async (page) => {
-    const nav = page
-      .getByRole("main")
-      .locator("nav", { hasText: "Rows per page" });
+    const nav = page.getByRole("main").locator("nav", {
+      has: page.getByRole("combobox", { name: "Rows per page" }),
+    });
     const size = nav.getByRole("combobox", { name: "Rows per page" });
-    await nav.getByText("1 to 10 of 47").waitFor();
+    await nav.getByText("1–10 / 47").waitFor();
     await nav.getByRole("button", { name: "Page 3" }).click();
-    await nav.getByText("21 to 30 of 47").waitFor();
+    await nav.getByText("21–30 / 47").waitFor();
     // Row 21 is on page 1 at 25 a page.
     await size.selectOption("25");
-    await nav.getByText("1 to 25 of 47").waitFor();
+    await nav.getByText("1–25 / 47").waitFor();
     assert.equal(
       await nav.locator("[aria-current=page]").getAttribute("aria-label"),
       "Page 1",
     );
     await nav.getByRole("button", { name: "Next page" }).click();
-    await nav.getByText("26 to 47 of 47").waitFor();
+    await nav.getByText("26–47 / 47").waitFor();
     // Row 26 is on page 3 at 10 a page.
     await size.selectOption("10");
-    await nav.getByText("21 to 30 of 47").waitFor();
+    await nav.getByText("21–30 / 47").waitFor();
     assert.equal(
       await nav.locator("[aria-current=page]").getAttribute("aria-label"),
       "Page 3",

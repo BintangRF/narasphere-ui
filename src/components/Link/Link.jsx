@@ -3,6 +3,7 @@ import { cn } from "../../lib/cn";
 import { accent } from "../../lib/accent";
 import { ExternalLinkIcon } from "../../lib/icons";
 import { linkRel } from "./rel";
+import { useLabels } from "../../lib/labels";
 
 const underlines = {
   hover: "no-underline hover:underline",
@@ -31,7 +32,7 @@ const Link = /* @__PURE__ */ forwardRef(function Link(
     children,
     href,
     external = false,
-    externalLabel = "(opens in a new tab)",
+    externalLabel,
     underline = "always",
     disabled = false,
     target,
@@ -45,6 +46,11 @@ const Link = /* @__PURE__ */ forwardRef(function Link(
   },
   ref,
 ) {
+  const t = useLabels(
+    "Link",
+    { externalLabel: "(opens in a new tab)" },
+    { externalLabel },
+  );
   const look = underlines[underline] ? underline : "always";
   const finalTarget = external ? (target ?? "_blank") : target;
 
@@ -74,7 +80,7 @@ const Link = /* @__PURE__ */ forwardRef(function Link(
       {external && (
         <>
           <ExternalLinkIcon className="size-3.5 shrink-0 self-center" />
-          <span className="sr-only">{externalLabel}</span>
+          <span className="sr-only">{t.externalLabel}</span>
         </>
       )}
     </a>

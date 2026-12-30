@@ -10,6 +10,7 @@ import {
   sameRange,
 } from "../../lib/dateRangePresets";
 import { cn } from "../../lib/cn";
+import { useLabels, useLocale } from "../../lib/labels";
 
 /**
  * Pick a start and end date. Value is { from: Date | null, to: Date | null } (or null).
@@ -21,6 +22,8 @@ import { cn } from "../../lib/cn";
  * click each. A `range` is `{ from, to }` or a function of today's date; the
  * ready-made list is `dateRangePresets`. A preset outside `min` / `max` is
  * disabled. `presetsLabel` names the group. Nothing is shown without `presets`.
+ * The ready-made presets have a `labelKey` ("today", "last7Days"...), so
+ * <LabelsProvider> can rename them: `DateRangePicker: { today: "Hari ini" }`.
  *
  * State attributes: `data-open` (frame, control),
  * `data-invalid` / `data-disabled` (root, frame, control), `data-placeholder`
@@ -34,17 +37,17 @@ const DateRangePicker = /* @__PURE__ */ forwardRef(function DateRangePicker(
     defaultValue = null,
     onChange,
     name,
-    placeholder = "Select date range",
+    placeholder,
     clearable = true,
     format,
-    locale = "en-US",
+    locale: localeProp,
     weekStartsOn = 1,
     yearRange,
     min,
     max,
     isDateDisabled,
     presets,
-    presetsLabel = "Quick ranges",
+    presetsLabel,
 
     ...props
   },
@@ -55,6 +58,17 @@ const DateRangePicker = /* @__PURE__ */ forwardRef(function DateRangePicker(
     defaultValue,
     onChange,
   });
+  const locale = useLocale(localeProp, "en-US");
+  const t = useLabels(
+    "DateRangePicker",
+    {
+      placeholder: "Select date range",
+      popoverLabel: "Choose date range",
+      clearLabel: "Clear",
+      presetsLabel: "Quick ranges",
+    },
+    { placeholder, presetsLabel },
+  );
   // Start date picked, end date not yet: shown in the calendar only.
   const [draft, setDraft] = useState(null);
   const fmt = (d) => (d ? (format ? format(d) : formatDate(d, locale)) : "");
@@ -73,14 +87,15 @@ const DateRangePicker = /* @__PURE__ */ forwardRef(function DateRangePicker(
       ref={ref}
       icon={<CalendarIcon />}
       display={display}
-      placeholder={placeholder}
+      placeholder={t.placeholder}
+      clearLabel={t.clearLabel}
       clearable={clearable}
       onClear={() => {
         setDraft(null);
         setRange(null);
       }}
       onOpenChange={(open) => !open && setDraft(null)}
-      popoverLabel="Choose date range"
+      popoverLabel={t.popoverLabel}
 
       hidden={
         name && (
@@ -128,7 +143,7 @@ const DateRangePicker = /* @__PURE__ */ forwardRef(function DateRangePicker(
           <div className="max-sm:flex max-sm:flex-col sm:flex sm:flex-row">
             <div
               role="group"
-              aria-label={presetsLabel}
+              aria-label={t.presetsLabel}
               className="m-0 border-(--ui-border-subtle) p-2 max-sm:flex max-sm:flex-row max-sm:flex-wrap max-sm:gap-1 max-sm:border-b sm:flex sm:w-40 sm:flex-col sm:gap-0.5 sm:border-r"
             >
               {quick.map(({ preset, resolved }, i) => {
@@ -153,7 +168,7 @@ const DateRangePicker = /* @__PURE__ */ forwardRef(function DateRangePicker(
                         : "bg-transparent text-(--ui-fg) hover:bg-(--ui-bg-muted) disabled:hover:bg-transparent",
                     )}
                   >
-                    {preset.label}
+                    {t[preset.labelKey] ?? preset.label}
                   </button>
                 );
               })}

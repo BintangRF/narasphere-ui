@@ -1,6 +1,7 @@
 import { forwardRef, useMemo } from "react";
 import { cn } from "../../lib/cn";
 import { layout } from "./code128";
+import { useLabels } from "../../lib/labels";
 
 /**
  * Barcode: a Code 128 barcode, the kind on labels, waybills and invoices, drawn
@@ -36,6 +37,7 @@ const Barcode = /* @__PURE__ */ forwardRef(function Barcode(
   ref,
 ) {
   const drawn = useMemo(() => layout(value), [value]);
+  const t = useLabels("Barcode", { label: (v) => `Barcode: ${v}` }, { label });
   if (!drawn) return fallback;
   const custom = text !== undefined && text !== null && text !== false;
   const height = Math.round(drawn.modules * 0.3);
@@ -53,7 +55,7 @@ const Barcode = /* @__PURE__ */ forwardRef(function Barcode(
     >
       <svg
         role="img"
-        aria-label={label ?? `Barcode: ${value}`}
+        aria-label={typeof t.label === "function" ? t.label(value) : t.label}
         viewBox={`0 0 ${drawn.modules} ${height}`}
         shapeRendering="crispEdges"
         // Two pixels a module is what a phone camera reads without effort.

@@ -2,16 +2,26 @@ import { useTheme } from "./ThemeProvider";
 import { cn } from "../../lib/cn";
 import { MonitorIcon, MoonIcon, SunIcon } from "../../lib/icons";
 import { accent } from "../../lib/accent";
+import { useLabels } from "../../lib/labels";
 
 const iconSize = "max-sm:size-3.5 sm:size-4";
 const buttonSize = "max-sm:size-8 sm:size-9";
 const segmentSize = "max-sm:h-7 px-2.5 max-sm:text-xs sm:h-8 sm:text-sm";
 
 const OPTIONS = [
-  { value: "light", label: "Light", Icon: SunIcon },
-  { value: "dark", label: "Dark", Icon: MoonIcon },
-  { value: "system", label: "System", Icon: MonitorIcon },
+  { value: "light", Icon: SunIcon },
+  { value: "dark", Icon: MoonIcon },
+  { value: "system", Icon: MonitorIcon },
 ];
+
+const DEFAULT_LABELS = {
+  light: "Light",
+  dark: "Dark",
+  system: "System",
+  label: "Theme",
+  toLight: "Switch to light theme",
+  toDark: "Switch to dark theme",
+};
 
 /**
  * Theme switcher. Use inside <ThemeProvider>.
@@ -26,11 +36,13 @@ const OPTIONS = [
 export default function ThemeToggle({
   variant = "icon",
   showLabels = true,
+  labels,
   className = "",
 
   color,
 }) {
   const { theme, resolvedTheme, setTheme, toggleTheme } = useTheme();
+  const t = useLabels("ThemeToggle", DEFAULT_LABELS, labels);
 
   if (variant === "segmented") {
     // Radio group keyboard pattern: one Tab stop, arrow keys pick the next / previous option.
@@ -48,7 +60,7 @@ export default function ThemeToggle({
     return (
       <div
         role="radiogroup"
-        aria-label="Theme"
+        aria-label={t.label}
         onKeyDown={onKeyDown}
         {...accent(color)}
         className={cn(
@@ -56,8 +68,9 @@ export default function ThemeToggle({
           className,
         )}
       >
-        {OPTIONS.map(({ value, label, Icon }) => {
+        {OPTIONS.map(({ value, Icon }) => {
           const active = theme === value;
+          const label = t[value];
           return (
             <button
               key={value}
@@ -93,8 +106,8 @@ export default function ThemeToggle({
       {...accent(color)}
       type="button"
       onClick={toggleTheme}
-      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      title={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label={isDark ? t.toLight : t.toDark}
+      title={isDark ? t.toLight : t.toDark}
       className={cn(
         "box-border m-0 inline-flex cursor-pointer items-center justify-center rounded-[0.5rem] border border-solid border-(--ui-border-subtle) bg-(--ui-bg) text-(--ui-fg-muted) transition-colors",
         "hover:bg-(--ui-bg-subtle) hover:text-(--ui-fg) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-primary)",

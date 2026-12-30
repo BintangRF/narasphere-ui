@@ -3,6 +3,7 @@ import { cn } from "../../lib/cn";
 import { closeButtonClass } from "../../lib/styles";
 import { statusClass, statusStyle, statusStyles } from "../../lib/status";
 import { XIcon } from "../../lib/icons";
+import { useLabels } from "../../lib/labels";
 
 /**
  * Alert: a message box (info, success, warning, danger) that is part of the
@@ -40,7 +41,7 @@ const Alert = /* @__PURE__ */ forwardRef(function Alert(
     action,
     onClose,
     showClose,
-    closeLabel = "Dismiss",
+    closeLabel,
     color,
     className = "",
 
@@ -54,6 +55,7 @@ const Alert = /* @__PURE__ */ forwardRef(function Alert(
   const { Icon, color: variantColor, role: defaultRole } = statusStyles[name];
   const hasMessage = children != null && children !== false;
   const hasClose = showClose ?? Boolean(onClose);
+  const t = useLabels("Alert", { closeLabel: "Dismiss" }, { closeLabel });
 
   return (
     <div
@@ -87,7 +89,7 @@ const Alert = /* @__PURE__ */ forwardRef(function Alert(
       {hasClose && (
         <button
           type="button"
-          aria-label={closeLabel}
+          aria-label={t.closeLabel}
           onClick={onClose}
           className={cn(closeButtonClass, "self-start")}
         >

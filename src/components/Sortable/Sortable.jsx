@@ -16,6 +16,7 @@ import {
   sameOrder,
 } from "./order";
 import { Grip, handleClass } from "./Grip";
+import { useLabels } from "../../lib/labels";
 
 /**
  * Sortable: a list whose items you reorder by dragging their handle, or with
@@ -42,7 +43,7 @@ const Sortable = /* @__PURE__ */ forwardRef(function Sortable(
     onChange,
     renderItem,
     getLabel = (item) => String(item.label ?? item.id),
-    handleLabel = (item) => `Reorder ${getLabel(item)}`,
+    handleLabel,
     announcements,
     className = "",
     itemClassName = "",
@@ -52,7 +53,16 @@ const Sortable = /* @__PURE__ */ forwardRef(function Sortable(
   },
   ref,
 ) {
-  const say = { ...defaultAnnouncements, ...announcements };
+  const t = useLabels(
+    "Sortable",
+    { handleLabel: (item) => `Reorder ${getLabel(item)}` },
+    { handleLabel },
+  );
+  const say = {
+    ...defaultAnnouncements,
+    ...t.announcements,
+    ...announcements,
+  };
   const list = useMemo(
     () => (Array.isArray(items) ? items.filter(isItem) : []),
     [items],
@@ -192,7 +202,7 @@ const Sortable = /* @__PURE__ */ forwardRef(function Sortable(
                   if (node) handles.current.set(item.id, node);
                   else handles.current.delete(item.id);
                 }}
-                aria-label={handleLabel(item)}
+                aria-label={t.handleLabel(item)}
                 aria-pressed={dragging ? "true" : "false"}
                 onPointerDown={(e) => onPointerDown(e, item)}
                 onKeyDown={(e) => onKeyDown(e, item)}

@@ -267,6 +267,19 @@ export const componentDocs = [
           'Tells the browser which saved password to offer. Use "new-password" on sign-up and change-password forms.',
       },
       idProp,
+      {
+        name: "showPasswordLabel",
+        type: "string",
+        default: '"Show password"',
+        description:
+          "Accessible name of the toggle while the password is hidden.",
+      },
+      {
+        name: "hidePasswordLabel",
+        type: "string",
+        default: '"Hide password"',
+        description: "Accessible name of the toggle while the password shows.",
+      },
     ],
   },
   {
@@ -432,6 +445,18 @@ export const componentDocs = [
       },
       ...valueProps("number | null", { default: "null" }),
       idProp,
+      {
+        name: "decreaseLabel",
+        type: "string",
+        default: '"Decrease"',
+        description: "Accessible name of the minus button.",
+      },
+      {
+        name: "increaseLabel",
+        type: "string",
+        default: '"Increase"',
+        description: "Accessible name of the plus button.",
+      },
     ],
   },
   {
@@ -573,6 +598,12 @@ export const componentDocs = [
         description: "Hint text shown while the field is empty.",
       },
       idProp,
+      {
+        name: "clearLabel",
+        type: "string",
+        default: '"Clear search"',
+        description: "Accessible name of the clear button.",
+      },
     ],
   },
 
@@ -651,6 +682,17 @@ export const componentDocs = [
       ...fieldProps,
       ...valueProps("string | number | null", { default: "null" }),
       ...selectCommon,
+      {
+        name: "removeLabel",
+        type: "(label: string) => string",
+        description: "Accessible name of the button that removes a chip.",
+      },
+      {
+        name: "clearLabel",
+        type: "string",
+        default: '"Clear selection"',
+        description: "Accessible name of the clear button.",
+      },
     ],
   },
   {
@@ -682,6 +724,17 @@ export const componentDocs = [
       ...valueProps("string | number | null", { default: "null" }),
       ...selectCommon,
       ...searchProps,
+      {
+        name: "removeLabel",
+        type: "(label: string) => string",
+        description: "Accessible name of the button that removes a chip.",
+      },
+      {
+        name: "clearLabel",
+        type: "string",
+        default: '"Clear selection"',
+        description: "Accessible name of the clear button.",
+      },
     ],
   },
   {
@@ -731,6 +784,17 @@ export const componentDocs = [
           "Closes the list after every pick. By default it stays open so several options can be picked in a row.",
       },
       ...searchProps,
+      {
+        name: "removeLabel",
+        type: "(label: string) => string",
+        description: "Accessible name of the button that removes a chip.",
+      },
+      {
+        name: "clearLabel",
+        type: "string",
+        default: '"Clear selection"',
+        description: "Accessible name of the clear button.",
+      },
     ],
   },
   {
@@ -1414,6 +1478,16 @@ export const componentDocs = [
         description: "Hint text shown while no tag is being typed.",
       },
       idProp,
+      {
+        name: "removeLabel",
+        type: "(tag: string) => string",
+        description: "Accessible name of the button that removes a tag.",
+      },
+      {
+        name: "maxError",
+        type: "(max: number) => string",
+        description: "The message when maxTags is reached.",
+      },
     ],
   },
   {
@@ -1643,6 +1717,12 @@ export const componentDocs = [
         description: "Hint text shown while the number is empty.",
       },
       idProp,
+      {
+        name: "countryLabel",
+        type: "string",
+        default: '"Country code"',
+        description: "Accessible name of the country choice.",
+      },
     ],
   },
   {

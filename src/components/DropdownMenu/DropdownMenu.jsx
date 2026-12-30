@@ -234,6 +234,7 @@ const DropdownMenu = /* @__PURE__ */ forwardRef(function DropdownMenu(
           aria-label={label}
           aria-labelledby={label ? undefined : triggerId}
           data-side={placement.side}
+          data-align={align}
           style={{ maxHeight: placement.maxHeight ?? undefined }}
           className={cn(
             popoverClass({ side: placement.side, align: effectiveAlign }),

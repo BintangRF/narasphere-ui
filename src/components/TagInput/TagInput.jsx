@@ -11,6 +11,7 @@ import {
   iconButtonClass,
   padL,
 } from "../../lib/styles";
+import { useLabels } from "../../lib/labels";
 
 /**
  * Free-form tags: type and press Enter (or comma) to add, Backspace to remove.
@@ -33,7 +34,9 @@ const TagInput = /* @__PURE__ */ forwardRef(function TagInput(
     onChange,
     onBlur,
     name,
-    placeholder = "Add a tag…",
+    placeholder,
+    removeLabel,
+    maxError,
     separators = ["Enter", ","],
     maxTags,
     allowDuplicates = false,
@@ -52,6 +55,15 @@ const TagInput = /* @__PURE__ */ forwardRef(function TagInput(
   ref,
 ) {
   const { fieldId } = useFieldIds(id, hint, error);
+  const t = useLabels(
+    "TagInput",
+    {
+      placeholder: "Add a tag…",
+      removeLabel: (tag) => `Remove ${tag}`,
+      maxError: (max) => `Maximum ${max} tags`,
+    },
+    { placeholder, removeLabel, maxError },
+  );
   const inputRef = useRef(null);
   const mergedRef = useMergedRef(ref, inputRef);
   const [tags, setTags] = useControllableState({
@@ -75,7 +87,7 @@ const TagInput = /* @__PURE__ */ forwardRef(function TagInput(
       const tag = part.trim();
       if (!tag) continue;
       if (maxTags && next.length >= maxTags) {
-        message = `Maximum ${maxTags} tags`;
+        message = t.maxError(maxTags);
         kept.push(tag);
         continue;
       }
@@ -154,7 +166,7 @@ const TagInput = /* @__PURE__ */ forwardRef(function TagInput(
               <button
                 type="button"
                 tabIndex={-1}
-                aria-label={`Remove ${tag}`}
+                aria-label={t.removeLabel(tag)}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
                   setTags(list.filter((_, j) => j !== i));
@@ -175,7 +187,7 @@ const TagInput = /* @__PURE__ */ forwardRef(function TagInput(
           autoComplete="off"
           disabled={disabled}
           value={text}
-          placeholder={list.length ? "" : placeholder}
+          placeholder={list.length ? "" : t.placeholder}
           onChange={(e) => {
             const v = e.target.value;
             if (localError) setLocalError("");

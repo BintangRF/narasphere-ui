@@ -390,6 +390,12 @@ export const extraDocs = [
         type: "string",
         description: "Adds a hidden input with the id, for a plain <form>.",
       },
+      {
+        name: "clearLabel",
+        type: "string",
+        default: '"Clear selection"',
+        description: "Accessible name of the clear button.",
+      },
     ],
   },
   {
@@ -478,7 +484,8 @@ export const extraDocs = [
       {
         name: "stepLabel",
         type: "(index: number, count: number) => string",
-        description: 'The text "Step 1 of 4".',
+        default: '"1 / 4"',
+        description: "The text that says which step it is.",
       },
     ],
   },

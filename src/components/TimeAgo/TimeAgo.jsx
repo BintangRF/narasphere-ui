@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useState } from "react";
 import { relativeTime, toTime } from "./relative";
+import { useLocale } from "../../lib/labels";
 
 // The full date, shown when you point at the words.
 function fullDate(time, locale) {
@@ -30,7 +31,7 @@ function fullDate(time, locale) {
 const TimeAgo = /* @__PURE__ */ forwardRef(function TimeAgo(
   {
     value,
-    locale,
+    locale: localeProp,
     length = "long",
     numeric = "auto",
     now,
@@ -43,6 +44,7 @@ const TimeAgo = /* @__PURE__ */ forwardRef(function TimeAgo(
   ref,
 ) {
   const [tick, setTick] = useState(0);
+  const locale = useLocale(localeProp);
   const time = toTime(value);
   const from = now !== undefined ? toTime(now) : Date.now();
   const result = relativeTime(time, from, { locale, length, numeric });

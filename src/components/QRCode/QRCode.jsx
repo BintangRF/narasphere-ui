@@ -1,6 +1,7 @@
 import { forwardRef, useMemo } from "react";
 import { cn } from "../../lib/cn";
 import { encodeQR, toPath } from "./qr";
+import { useLabels } from "../../lib/labels";
 
 // Four empty modules on each side: what a scanner needs to find the code.
 const QUIET = 4;
@@ -41,6 +42,7 @@ const QRCode = /* @__PURE__ */ forwardRef(function QRCode(
   ref,
 ) {
   const code = useMemo(() => encodeQR(value, level), [value, level]);
+  const t = useLabels("QRCode", { label: (v) => `QR code: ${v}` }, { label });
   if (!code) return fallback;
   const custom = text !== undefined && text !== null && text !== false;
   const total = code.size + QUIET * 2;
@@ -55,7 +57,7 @@ const QRCode = /* @__PURE__ */ forwardRef(function QRCode(
     >
       <svg
         role="img"
-        aria-label={label ?? `QR code: ${value}`}
+        aria-label={typeof t.label === "function" ? t.label(value) : t.label}
         viewBox={`0 0 ${total} ${total}`}
         shapeRendering="crispEdges"
         // Three pixels a module, and never smaller than 8rem.

@@ -7,16 +7,19 @@ export default function AppShellBasic() {
     <AppShell
       className="h-96 min-h-0 overflow-auto rounded-lg border"
       sidebarClassName="h-full"
+      // The sidebar has no padding of its own: add the one you want.
       sidebar={
-        <NavMenu
-          current="/dashboard"
-          onSelect={(item, e) => e.preventDefault()}
-          items={[
-            { label: "Dashboard", href: "/dashboard" },
-            { label: "Orders", href: "/orders" },
-            { label: "Customers", href: "/customers" },
-          ]}
-        />
+        <div className="p-3">
+          <NavMenu
+            current="/dashboard"
+            onSelect={(item, e) => e.preventDefault()}
+            items={[
+              { label: "Dashboard", href: "/dashboard" },
+              { label: "Orders", href: "/orders" },
+              { label: "Customers", href: "/customers" },
+            ]}
+          />
+        </div>
       }
       header={
         <>

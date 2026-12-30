@@ -7,11 +7,11 @@ const isNil = (v) => v === undefined || v === null || v === "";
 // A priority is a badge: the known ones have a color, any other text is neutral.
 const priorityVariant = { low: "info", medium: "warning", high: "danger" };
 
-const dateText = (value) =>
+const dateText = (value, locale) =>
   value instanceof Date
     ? Number.isNaN(value.getTime())
       ? ""
-      : value.toLocaleDateString()
+      : value.toLocaleDateString(locale)
     : value;
 
 /**
@@ -26,10 +26,10 @@ const dateText = (value) =>
  *   dueDate           a date with a calendar icon (text, or a Date)
  *   assignee          { name, src } as a small avatar
  */
-export function cardContent(card) {
+export function cardContent(card, locale) {
   const title = card.title ?? card.label ?? card.id;
   const tags = Array.isArray(card.tags) ? card.tags : [];
-  const due = isNil(card.dueDate) ? "" : dateText(card.dueDate);
+  const due = isNil(card.dueDate) ? "" : dateText(card.dueDate, locale);
   const who = card.assignee;
   const hasMore =
     !isNil(card.description) ||

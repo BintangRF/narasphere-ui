@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
 import Field, { controlA11y, useFieldIds } from "../Field/Field";
 import { cn } from "../../lib/cn";
 import { ChevronDownIcon } from "../../lib/icons";
@@ -11,6 +11,7 @@ import {
   padL,
   padR,
 } from "../../lib/styles";
+import { useLabels, useLocale } from "../../lib/labels";
 
 export const defaultCountries = [
   { code: "ID", name: "Indonesia", dial: "+62" },
@@ -81,6 +82,7 @@ const PhoneInput = /* @__PURE__ */ forwardRef(function PhoneInput(
     defaultCountry = "ID",
     countries = defaultCountries,
     placeholder = "812 3456 7890",
+    countryLabel,
     disabled,
     id,
     className,
@@ -92,6 +94,20 @@ const PhoneInput = /* @__PURE__ */ forwardRef(function PhoneInput(
   ref,
 ) {
   const { fieldId, descId } = useFieldIds(id, hint, error);
+  const t = useLabels(
+    "PhoneInput",
+    { countryLabel: "Country code" },
+    { countryLabel },
+  );
+  // The default list is in English; a locale set for the app names it anew.
+  const locale = useLocale();
+  const regions = useMemo(
+    () =>
+      locale && countries === defaultCountries
+        ? new Intl.DisplayNames([locale], { type: "region" })
+        : null,
+    [locale, countries],
+  );
   const fallback =
     countries.find((c) => c.code === defaultCountry) ?? countries[0];
   const initial = splitNumber(value ?? defaultValue, countries, fallback);
@@ -203,7 +219,7 @@ const PhoneInput = /* @__PURE__ */ forwardRef(function PhoneInput(
           <span className="tabular-nums">{country.dial}</span>
           <ChevronDownIcon className="size-3.5 text-(--ui-fg-subtle)" />
           <select
-            aria-label="Country code"
+            aria-label={t.countryLabel}
             disabled={disabled}
             value={country.code}
             onChange={(e) => {
@@ -222,7 +238,7 @@ const PhoneInput = /* @__PURE__ */ forwardRef(function PhoneInput(
           >
             {countries.map((c) => (
               <option key={c.code} value={c.code}>
-                {c.name} ({c.dial})
+                {regions?.of(c.code) ?? c.name} ({c.dial})
               </option>
             ))}
           </select>

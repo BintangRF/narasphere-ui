@@ -19,6 +19,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
 } from "../../lib/icons";
+import { useLabels, useLocale } from "../../lib/labels";
 
 /** How many years before / after this year the year list reaches without min / max. */
 const YEARS_BACK = 100;
@@ -47,6 +48,13 @@ function CaptionSelect({ label, value, onChange, children }) {
     </span>
   );
 }
+
+const DEFAULT_LABELS = {
+  previousMonth: "Previous month",
+  nextMonth: "Next month",
+  month: "Month",
+  year: "Year",
+};
 
 const navButton =
   "m-0 inline-flex max-sm:size-7 cursor-pointer items-center justify-center rounded-[0.375rem] sm:size-8 border-0 bg-transparent text-(--ui-fg-muted) transition-colors hover:bg-(--ui-bg-subtle) hover:text-(--ui-fg) focus-visible:outline-2 focus-visible:outline-(--ui-primary) disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent";
@@ -77,7 +85,8 @@ const Calendar = /* @__PURE__ */ forwardRef(function Calendar(
     min,
     max,
     isDateDisabled,
-    locale = "en-US",
+    locale: localeProp,
+    labels,
     weekStartsOn = 1,
     yearRange,
     autoFocus = false,
@@ -86,6 +95,8 @@ const Calendar = /* @__PURE__ */ forwardRef(function Calendar(
   },
   ref,
 ) {
+  const locale = useLocale(localeProp, "en-US");
+  const t = useLabels("Calendar", DEFAULT_LABELS, labels);
   const from = mode === "range" ? (selected?.from ?? null) : (selected ?? null);
   const to = mode === "range" ? (selected?.to ?? null) : null;
   const today = new Date();
@@ -269,7 +280,7 @@ const Calendar = /* @__PURE__ */ forwardRef(function Calendar(
         <button
           type="button"
           className={navButton}
-          aria-label="Previous month"
+          aria-label={t.previousMonth}
           disabled={prevDisabled}
           onClick={() => showMonth(-1)}
         >
@@ -280,7 +291,7 @@ const Calendar = /* @__PURE__ */ forwardRef(function Calendar(
             {title}
           </span>
           <CaptionSelect
-            label="Month"
+            label={t.month}
             value={month.getMonth()}
             onChange={(e) => showMonthOf(viewYear, Number(e.target.value))}
           >
@@ -291,7 +302,7 @@ const Calendar = /* @__PURE__ */ forwardRef(function Calendar(
             ))}
           </CaptionSelect>
           <CaptionSelect
-            label="Year"
+            label={t.year}
             value={viewYear}
             onChange={(e) =>
               showMonthOf(Number(e.target.value), month.getMonth())
@@ -307,7 +318,7 @@ const Calendar = /* @__PURE__ */ forwardRef(function Calendar(
         <button
           type="button"
           className={navButton}
-          aria-label="Next month"
+          aria-label={t.nextMonth}
           disabled={nextDisabled}
           onClick={() => showMonth(1)}
         >

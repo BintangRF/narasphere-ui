@@ -5,6 +5,7 @@ import { useControllableState } from "../../lib/hooks";
 import { FileIcon, UploadIcon, XIcon } from "../../lib/icons";
 import { iconButtonClass } from "../../lib/styles";
 import { formatBytes } from "../../lib/bytes";
+import { useLabels } from "../../lib/labels";
 
 export { formatBytes };
 
@@ -25,6 +26,17 @@ function matchesAccept(file, accept) {
           : type === a,
     );
 }
+
+const DEFAULT_LABELS = {
+  title: "Click to upload or drag and drop",
+  typeError: (name) => `${name}: file type not allowed`,
+  sizeError: (name, size) => `${name}: larger than ${size}`,
+  singleError: (name) => `${name}: only one file can be selected`,
+  countError: (name, max) => `${name}: maximum ${max} files`,
+  maxSizeHint: (size) => `≤ ${size}`,
+  maxFilesHint: (max) => `up to ${max} files`,
+  removeLabel: (name) => `Remove ${name}`,
+};
 
 /**
  * Drag & drop file picker with validation and previews.
@@ -53,7 +65,7 @@ const FileUpload = /* @__PURE__ */ forwardRef(function FileUpload(
     name,
     disabled,
     showPreview = true,
-    title = "Click to upload or drag and drop",
+    title,
     description,
     id,
     className,
@@ -68,6 +80,7 @@ const FileUpload = /* @__PURE__ */ forwardRef(function FileUpload(
     defaultValue,
     onChange,
   });
+  const t = useLabels("FileUpload", DEFAULT_LABELS, { title });
   const list = files ?? [];
   const [dragging, setDragging] = useState(false);
   const [rejections, setRejections] = useState([]);
@@ -95,13 +108,13 @@ const FileUpload = /* @__PURE__ */ forwardRef(function FileUpload(
         rejected.push({
           file,
           reason: "type",
-          message: `${file.name}: file type not allowed`,
+          message: t.typeError(file.name),
         });
       else if (maxSize && file.size > maxSize)
         rejected.push({
           file,
           reason: "size",
-          message: `${file.name}: larger than ${formatBytes(maxSize)}`,
+          message: t.sizeError(file.name, formatBytes(maxSize)),
         });
       else accepted.push(file);
     }
@@ -111,7 +124,7 @@ const FileUpload = /* @__PURE__ */ forwardRef(function FileUpload(
         rejected.push({
           file,
           reason: "count",
-          message: `${file.name}: only one file can be selected`,
+          message: t.singleError(file.name),
         }),
       );
     }
@@ -121,7 +134,7 @@ const FileUpload = /* @__PURE__ */ forwardRef(function FileUpload(
         rejected.push({
           file,
           reason: "count",
-          message: `${file.name}: maximum ${maxFiles} files`,
+          message: t.countError(file.name, maxFiles),
         }),
       );
       next = next.slice(0, maxFiles);
@@ -141,8 +154,8 @@ const FileUpload = /* @__PURE__ */ forwardRef(function FileUpload(
     description ??
     [
       accept && accept.replaceAll(",", ", "),
-      maxSize && `max ${formatBytes(maxSize)}`,
-      multiple && maxFiles && `up to ${maxFiles} files`,
+      maxSize && t.maxSizeHint(formatBytes(maxSize)),
+      multiple && maxFiles && t.maxFilesHint(maxFiles),
     ]
       .filter(Boolean)
       .join(" · ");
@@ -195,7 +208,7 @@ const FileUpload = /* @__PURE__ */ forwardRef(function FileUpload(
           <UploadIcon className="max-sm:size-4.5 sm:size-5" />
         </span>
         <span className="max-sm:text-xs font-medium text-(--ui-fg) sm:text-sm">
-          {title}
+          {t.title}
         </span>
         {autoDescription && (
           <span className="text-xs text-(--ui-fg-muted)">
@@ -259,7 +272,7 @@ const FileUpload = /* @__PURE__ */ forwardRef(function FileUpload(
                 <button
                   type="button"
                   onClick={() => removeAt(i)}
-                  aria-label={`Remove ${file.name}`}
+                  aria-label={t.removeLabel(file.name)}
                   className={iconButtonClass}
                 >
                   <XIcon />

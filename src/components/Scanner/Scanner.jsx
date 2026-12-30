@@ -4,6 +4,7 @@ import { cn } from "../../lib/cn";
 import { useControllableState } from "../../lib/hooks";
 import Button from "../Button";
 import { isNewRead, pickFormats, toRead } from "./reader";
+import { mergeLabels, useLabels } from "../../lib/labels";
 
 const defaultLabels = {
   start: "Start camera",
@@ -19,6 +20,7 @@ const defaultLabels = {
   denied: "The camera is blocked. Allow it in the settings of the browser.",
   noCamera: "No camera was found.",
   failed: "The camera could not be started.",
+  label: "Camera",
 };
 
 /** The words for a camera error. */
@@ -95,7 +97,7 @@ const Scanner = /* @__PURE__ */ forwardRef(function Scanner(
     fallback,
     onError,
     labels,
-    label = "Camera",
+    label,
     className = "",
     wrapperClassName = "",
     color,
@@ -104,7 +106,11 @@ const Scanner = /* @__PURE__ */ forwardRef(function Scanner(
   },
   ref,
 ) {
-  const text = { ...defaultLabels, ...labels };
+  const text = useLabels(
+    "Scanner",
+    defaultLabels,
+    mergeLabels(labels, { label }),
+  );
   const [isActive, setActive] = useControllableState({
     value: active,
     defaultValue: defaultActive,
@@ -296,7 +302,7 @@ const Scanner = /* @__PURE__ */ forwardRef(function Scanner(
       >
         <video
           ref={video}
-          aria-label={label}
+          aria-label={text.label}
           playsInline
           muted
           className={cn("size-full object-cover", !live && "invisible")}

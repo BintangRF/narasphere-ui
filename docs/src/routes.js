@@ -3,6 +3,7 @@ import Introduction from "./pages/Introduction";
 import Installation from "./pages/Installation";
 import Theming from "./pages/Theming";
 import Customizing from "./pages/Customizing";
+import Language from "./pages/Language";
 import FormPage from "./pages/form/FormPage";
 import FormFieldsPage from "./pages/form/FormFieldsPage";
 import CustomFieldPage from "./pages/form/CustomFieldPage";
@@ -36,6 +37,7 @@ export const sections = [
       { path: "/installation", title: "Installation", component: Installation },
       { path: "/theming", title: "Theming", component: Theming },
       { path: "/customizing", title: "Customizing", component: Customizing },
+      { path: "/language", title: "Language", component: Language },
       {
         path: "/error-handling",
         title: "Error handling",

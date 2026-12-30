@@ -12,6 +12,7 @@ import {
   pagesFor,
   rowRange,
 } from "./range";
+import { useLabels } from "../../lib/labels";
 
 // The size is a max-sm:/sm: pair on purpose, so a size in className can win.
 const item =
@@ -20,6 +21,15 @@ const idle =
   "cursor-pointer border-(--ui-border) bg-(--ui-bg) text-(--ui-fg) hover:bg-(--ui-bg-muted) disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-(--ui-bg)";
 const current =
   "cursor-default border-(--ui-primary) bg-(--ui-primary) text-(--ui-primary-fg) disabled:opacity-50";
+
+const DEFAULTS = {
+  getSummary: ({ from, to, total }) => `${from}–${to} / ${total}`,
+  pageSizeAriaLabel: "Rows per page",
+  label: "Pagination",
+  previousLabel: "Previous page",
+  nextLabel: "Next page",
+  getPageLabel: (n) => `Page ${n}`,
+};
 
 /**
  * Pagination: buttons to move between the pages of a list.
@@ -34,15 +44,19 @@ const current =
  * nothing. `disabled` turns every button off (while a page loads, for example).
  *
  * The current page has `aria-current="page"`. The previous and next buttons
- * are disabled at the ends. Labels can be translated: `label`,
- * `previousLabel`, `nextLabel` and `getPageLabel(page)`.
+ * are disabled at the ends.
  *
- * Both are off until you ask. `pageSizes` ([10, 25, 50]) adds a "Rows per
- * page" choice: controlled with `pageSize` + `onPageSizeChange(size)`, or
+ * Both are off until you ask. `pageSizes` ([10, 25, 50]) adds a choice of
+ * rows per page: controlled with `pageSize` + `onPageSizeChange(size)`, or
  * uncontrolled with `defaultPageSize` (10). Changing it keeps the first row on
  * screen and calls `onChange` with the page that now holds it. `showSummary`
- * adds "21 to 30 of 47" (needs `total`); `getSummary({ from, to, total })`
- * and `pageSizeLabel` translate the texts.
+ * adds "21–30 / 47" (needs `total`).
+ *
+ * No words are shown on screen. `getSummary({ from, to, total })` writes the
+ * summary your way and `pageSizeLabel` puts a text next to the choice. The
+ * names for screen readers are `label`, `previousLabel`, `nextLabel`,
+ * `pageSizeAriaLabel` and `getPageLabel(page)`. <LabelsProvider> sets all of
+ * them for the whole app (key `Pagination`).
  *
  * State attributes: data-disabled on root.
  */
@@ -56,18 +70,19 @@ const Pagination = /* @__PURE__ */ forwardRef(function Pagination(
     pageSizes,
     hasNextPage,
     showSummary = false,
-    getSummary = ({ from, to, total }) => `${from} to ${to} of ${total}`,
-    pageSizeLabel = "Rows per page",
+    getSummary,
+    pageSizeLabel,
+    pageSizeAriaLabel,
     page,
     defaultPage = 1,
     onChange,
     siblings = 1,
     boundaries = 1,
     disabled = false,
-    label = "Pagination",
-    previousLabel = "Previous page",
-    nextLabel = "Next page",
-    getPageLabel = (n) => `Page ${n}`,
+    label,
+    previousLabel,
+    nextLabel,
+    getPageLabel,
     className = "",
 
     color,
@@ -87,6 +102,15 @@ const Pagination = /* @__PURE__ */ forwardRef(function Pagination(
     onChange: onPageSizeChange,
   });
   const sizeId = useId();
+  const t = useLabels("Pagination", DEFAULTS, {
+    getSummary,
+    pageSizeLabel,
+    pageSizeAriaLabel,
+    label,
+    previousLabel,
+    nextLabel,
+    getPageLabel,
+  });
   const sizeChoices = Array.isArray(pageSizes)
     ? pageSizes.filter((n) => Number(n) >= 1)
     : [];
@@ -119,7 +143,7 @@ const Pagination = /* @__PURE__ */ forwardRef(function Pagination(
       <li className="m-0">
         <button
           type="button"
-          aria-label={previousLabel}
+          aria-label={t.previousLabel}
           disabled={disabled || now <= 1}
           onClick={() => go(now - 1)}
           className={cn(item, idle)}
@@ -141,7 +165,7 @@ const Pagination = /* @__PURE__ */ forwardRef(function Pagination(
             <li key={entry} className="m-0">
               <button
                 type="button"
-                aria-label={getPageLabel(entry)}
+                aria-label={t.getPageLabel(entry)}
                 aria-current={entry === now ? "page" : undefined}
                 disabled={disabled}
                 onClick={() => go(entry)}
@@ -155,7 +179,7 @@ const Pagination = /* @__PURE__ */ forwardRef(function Pagination(
       <li className="m-0">
         <button
           type="button"
-          aria-label={nextLabel}
+          aria-label={t.nextLabel}
           disabled={disabled || now >= total}
           onClick={() => go(now + 1)}
           className={cn(item, idle)}
@@ -172,7 +196,7 @@ const Pagination = /* @__PURE__ */ forwardRef(function Pagination(
   return (
     <nav
       ref={ref}
-      aria-label={label}
+      aria-label={t.label}
       data-disabled={disabled ? "" : undefined}
       className={cn("min-w-0", className)}
       {...accent(color, style)}
@@ -185,20 +209,23 @@ const Pagination = /* @__PURE__ */ forwardRef(function Pagination(
               aria-live="polite"
               className="m-0 text-(--ui-fg-muted) tabular-nums max-sm:text-xs sm:text-sm"
             >
-              {getSummary(rowRange(now, size, rows))}
+              {t.getSummary(rowRange(now, size, rows))}
             </p>
           )}
           {list}
           {withSizes && (
             <div className="flex items-center gap-2">
-              <label
-                htmlFor={sizeId}
-                className="text-(--ui-fg-muted) max-sm:text-xs sm:text-sm"
-              >
-                {pageSizeLabel}
-              </label>
+              {t.pageSizeLabel && (
+                <label
+                  htmlFor={sizeId}
+                  className="text-(--ui-fg-muted) max-sm:text-xs sm:text-sm"
+                >
+                  {t.pageSizeLabel}
+                </label>
+              )}
               <Select
                 id={sizeId}
+                aria-label={t.pageSizeLabel ? undefined : t.pageSizeAriaLabel}
                 value={String(size)}
                 disabled={disabled}
                 onChange={resize}

@@ -4,6 +4,7 @@ import { useControllableState } from "../../lib/hooks";
 import { SearchIcon } from "../../lib/icons";
 import Dialog from "../Dialog";
 import { filterCommands, matchShortcut, stepIndex } from "./commands";
+import { useLabels } from "../../lib/labels";
 
 function Palette({ items, placeholder, emptyText, label, onPick }) {
   const [query, setQuery] = useState("");
@@ -176,9 +177,9 @@ const CommandPalette = /* @__PURE__ */ forwardRef(function CommandPalette(
     defaultOpen = false,
     onOpenChange,
     shortcut = "mod+k",
-    placeholder = "Type a command or search…",
-    emptyText = "No results",
-    label = "Command palette",
+    placeholder,
+    emptyText,
+    label,
     onSelect,
     className = "",
     ...props
@@ -192,6 +193,15 @@ const CommandPalette = /* @__PURE__ */ forwardRef(function CommandPalette(
   });
   const latest = useRef({});
   latest.current = { isOpen, setOpen };
+  const t = useLabels(
+    "CommandPalette",
+    {
+      placeholder: "Type a command or search…",
+      emptyText: "No results",
+      label: "Command palette",
+    },
+    { placeholder, emptyText, label },
+  );
 
   useEffect(() => {
     if (!shortcut) return;
@@ -217,15 +227,15 @@ const CommandPalette = /* @__PURE__ */ forwardRef(function CommandPalette(
       onOpenChange={setOpen}
       placement="top"
       showClose={false}
-      aria-label={label}
+      aria-label={t.label}
       className={cn("max-w-xl", className)}
       {...props}
     >
       <Palette
         items={items}
-        placeholder={placeholder}
-        emptyText={emptyText}
-        label={label}
+        placeholder={t.placeholder}
+        emptyText={t.emptyText}
+        label={t.label}
         onPick={pick}
       />
     </Dialog>

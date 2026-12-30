@@ -18,12 +18,15 @@ import {
 } from "../../lib/hooks";
 import Button from "../Button";
 import { grow, inView, placePanel } from "./place";
+import { mergeLabels, useLabels } from "../../lib/labels";
 
 const defaultLabels = {
   back: "Back",
   next: "Next",
   skip: "Skip",
   done: "Done",
+  stepLabel: (index, count) => `${index + 1} / ${count}`,
+  label: "Tour",
 };
 
 const FOCUSABLE =
@@ -67,7 +70,7 @@ function resolveTarget(target) {
  * scrolled, and the lit element is scrolled into view. The focus goes to the
  * panel at each step, Tab stays inside it, and it goes back to where it was
  * when the tour ends. `labels` renames the buttons, `stepLabel(index, count)`
- * the "Step 1 of 4" text.
+ * the "1 / 4" text.
  *
  * State attributes (on the panel): data-step, data-side.
  */
@@ -82,7 +85,7 @@ const Tour = /* @__PURE__ */ forwardRef(function Tour(
     onStepChange,
     onFinish,
     labels,
-    stepLabel = (index, count) => `Step ${index + 1} of ${count}`,
+    stepLabel,
     className = "",
     color,
     style,
@@ -114,7 +117,11 @@ const Tour = /* @__PURE__ */ forwardRef(function Tour(
   const current = list[index];
   const active = Boolean(isOpen && current);
   const last = index === count - 1;
-  const text = { ...defaultLabels, ...labels };
+  const text = useLabels(
+    "Tour",
+    defaultLabels,
+    mergeLabels(labels, { stepLabel }),
+  );
 
   // Where the lit element is, and how big the panel is and the screen.
   const [rect, setRect] = useState(null);
@@ -280,7 +287,7 @@ const Tour = /* @__PURE__ */ forwardRef(function Tour(
         role="dialog"
         aria-labelledby={current.title ? titleId : undefined}
         aria-describedby={current.content ? bodyId : undefined}
-        aria-label={current.title ? undefined : "Tour"}
+        aria-label={current.title ? undefined : text.label}
         tabIndex={-1}
         data-step={index}
         data-side={place?.side}
@@ -313,7 +320,7 @@ const Tour = /* @__PURE__ */ forwardRef(function Tour(
         </div>
         <div className="flex items-center gap-2">
           <span className="mr-auto text-xs text-(--ui-fg-subtle)">
-            {stepLabel(index, count)}
+            {text.stepLabel(index, count)}
           </span>
           {!last && (
             <Button

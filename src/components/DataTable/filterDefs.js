@@ -7,7 +7,7 @@
 //   match(cell, v, row)
 //   serialize(v) -> string   for the address bar
 //   parse(text) -> value | undefined   undefined = not a usable value
-//   summary(v, column) -> string       shown in the removable chip
+//   summary(v, column, labels) -> string   shown in the removable chip
 //   Control    optional React component { value, onChange, column, id, label }
 
 import { fold, isNil } from "./core.js";
@@ -51,7 +51,7 @@ const textFilter = {
   normalize: (v) => String(v ?? "").trim(),
   serialize: (v) => String(v),
   parse: (t) => (String(t).trim() === "" ? undefined : String(t)),
-  summary: (v) => `contains "${v}"`,
+  summary: (v) => `"${v}"`,
 };
 
 const selectFilter = {
@@ -73,8 +73,10 @@ const booleanFilter = {
   match: (cell, v) => (typeof cell === "boolean" ? cell === v : false),
   serialize: (v) => String(v),
   parse: (t) => (t === "true" ? true : t === "false" ? false : undefined),
-  summary: (v, column) =>
-    v ? (column.trueLabel ?? "Yes") : (column.falseLabel ?? "No"),
+  summary: (v, column, labels) =>
+    v
+      ? (column.trueLabel ?? labels?.yes ?? "Yes")
+      : (column.falseLabel ?? labels?.no ?? "No"),
 };
 
 const numberFilter = {
@@ -112,8 +114,8 @@ const numberFilter = {
   summary: (v) => {
     const min = num(v.min);
     const max = num(v.max);
-    if (min !== undefined && max !== undefined) return `${min} to ${max}`;
-    return min !== undefined ? `from ${min}` : `up to ${max}`;
+    if (min !== undefined && max !== undefined) return `${min}–${max}`;
+    return min !== undefined ? `≥ ${min}` : `≤ ${max}`;
   },
 };
 
@@ -161,10 +163,10 @@ export const dateRangeCore = {
   },
   summary: (v) =>
     v.from && v.to
-      ? `${v.from} to ${v.to}`
+      ? `${v.from} – ${v.to}`
       : v.from
-        ? `from ${v.from}`
-        : `until ${v.to}`,
+        ? `≥ ${v.from}`
+        : `≤ ${v.to}`,
 };
 
 /** Several values allowed: `["open", "paid"]`; the cell must be one of them. */

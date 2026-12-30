@@ -23,6 +23,7 @@ import {
   resolvePerView,
   stepIndex,
 } from "./slides";
+import { useLabels } from "../../lib/labels";
 
 const arrow =
   "absolute top-1/2 z-10 m-0 inline-flex -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-solid border-(--ui-border-subtle) bg-(--ui-bg) p-1.5 text-(--ui-fg) shadow-sm transition-colors hover:bg-(--ui-bg-subtle) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-primary) disabled:cursor-not-allowed disabled:opacity-40";
@@ -51,6 +52,18 @@ function useMedia(query) {
   }, [query]);
   return on;
 }
+
+const DEFAULT_LABELS = {
+  label: "Carousel",
+  slideLabel: (i, n) => `${i + 1} of ${n}`,
+  previousLabel: "Previous slide",
+  nextLabel: "Next slide",
+  dotLabel: (i) => `Go to slide ${i + 1}`,
+  playLabel: "Start autoplay",
+  pauseLabel: "Stop autoplay",
+  roleDescription: "carousel",
+  slideRoleDescription: "slide",
+};
 
 /**
  * Carousel: slides side by side that you swipe, scroll or step through. Each
@@ -101,13 +114,13 @@ const Carousel = /* @__PURE__ */ forwardRef(function Carousel(
     showArrows = true,
     showDots = true,
     showPlayPause,
-    label = "Carousel",
-    slideLabel = (i, n) => `${i + 1} of ${n}`,
-    previousLabel = "Previous slide",
-    nextLabel = "Next slide",
-    dotLabel = (i) => `Go to slide ${i + 1}`,
-    playLabel = "Start autoplay",
-    pauseLabel = "Stop autoplay",
+    label,
+    slideLabel,
+    previousLabel,
+    nextLabel,
+    dotLabel,
+    playLabel,
+    pauseLabel,
     className = "",
     color,
     style,
@@ -115,6 +128,15 @@ const Carousel = /* @__PURE__ */ forwardRef(function Carousel(
   },
   ref,
 ) {
+  const t = useLabels("Carousel", DEFAULT_LABELS, {
+    label,
+    slideLabel,
+    previousLabel,
+    nextLabel,
+    dotLabel,
+    playLabel,
+    pauseLabel,
+  });
   const slides = Children.toArray(children);
   const count = slides.length;
   const wide = { sm: useMedia(SM), lg: useMedia(LG) };
@@ -229,8 +251,8 @@ const Carousel = /* @__PURE__ */ forwardRef(function Carousel(
   return (
     <section
       ref={ref}
-      aria-roledescription="carousel"
-      aria-label={label}
+      aria-roledescription={t.roleDescription}
+      aria-label={t.label}
       data-playing={running ? "" : undefined}
       onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && setHovered(false)}
@@ -263,8 +285,8 @@ const Carousel = /* @__PURE__ */ forwardRef(function Carousel(
               slideRefs.current[i] = node;
             }}
             role="group"
-            aria-roledescription="slide"
-            aria-label={slideLabel(i, count)}
+            aria-roledescription={t.slideRoleDescription}
+            aria-label={t.slideLabel(i, count)}
             data-active={i >= current && i < current + perView ? "" : undefined}
             style={{ flexBasis: slideBasis }}
             className="box-border min-w-0 shrink-0 grow-0 snap-start"
@@ -277,7 +299,7 @@ const Carousel = /* @__PURE__ */ forwardRef(function Carousel(
         <>
           <button
             type="button"
-            aria-label={previousLabel}
+            aria-label={t.previousLabel}
             disabled={!loop && current === 0}
             onClick={() => step(-1)}
             className={cn(arrow, "left-2")}
@@ -286,7 +308,7 @@ const Carousel = /* @__PURE__ */ forwardRef(function Carousel(
           </button>
           <button
             type="button"
-            aria-label={nextLabel}
+            aria-label={t.nextLabel}
             disabled={!loop && current === max}
             onClick={() => step(1)}
             className={cn(arrow, "right-2")}
@@ -300,7 +322,7 @@ const Carousel = /* @__PURE__ */ forwardRef(function Carousel(
           {withPlayPause && (
             <button
               type="button"
-              aria-label={wants ? pauseLabel : playLabel}
+              aria-label={wants ? t.pauseLabel : t.playLabel}
               onClick={() => setPlaying(!wants)}
               className={smallButton}
             >
@@ -317,7 +339,7 @@ const Carousel = /* @__PURE__ */ forwardRef(function Carousel(
                 <button
                   key={i}
                   type="button"
-                  aria-label={dotLabel(i)}
+                  aria-label={t.dotLabel(i)}
                   aria-current={i === current ? "true" : undefined}
                   data-active={i === current ? "" : undefined}
                   onClick={() => goTo(i)}

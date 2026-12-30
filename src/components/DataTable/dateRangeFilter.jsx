@@ -1,7 +1,7 @@
 import Input from "../Input";
 import { dateRangeCore, withControl } from "./filterDefs.js";
 
-function DateRangeControl({ id, value, onChange, label, column }) {
+function DateRangeControl({ id, value, onChange, label, column, labels }) {
   const range = value ?? {};
   const set = (key, text) => onChange({ ...range, [key]: text });
   return (
@@ -13,14 +13,14 @@ function DateRangeControl({ id, value, onChange, label, column }) {
         <Input
           id={id}
           type="date"
-          aria-label={`${label}, ${column.fromLabel ?? "from"}`}
+          aria-label={`${label}, ${column.fromLabel ?? labels?.from ?? "from"}`}
           value={range.from ?? ""}
           max={range.to || undefined}
           onChange={(e) => set("from", e.target.value)}
         />
         <Input
           type="date"
-          aria-label={`${label}, ${column.toLabel ?? "to"}`}
+          aria-label={`${label}, ${column.toLabel ?? labels?.to ?? "to"}`}
           value={range.to ?? ""}
           min={range.from || undefined}
           onChange={(e) => set("to", e.target.value)}

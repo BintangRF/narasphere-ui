@@ -1,5 +1,6 @@
 import { Component, forwardRef } from "react";
 import { AlertIcon } from "../../lib/icons";
+import { useLabels } from "../../lib/labels";
 
 let globalErrorHandler = null;
 
@@ -19,6 +20,11 @@ const changed = (a = [], b = []) =>
  *
  */
 function DefaultFallback({ name, label, error, reset }) {
+  const t = useLabels("ErrorBoundary", {
+    message: (what) => `${what} could not be displayed.`,
+    retryText: "Try again",
+    component: "This component",
+  });
   return (
     <div
       role="alert"
@@ -28,14 +34,14 @@ function DefaultFallback({ name, label, error, reset }) {
     >
       <AlertIcon className="max-sm:size-3.5 shrink-0 text-(--ui-danger) sm:size-4" />
       <span className="min-w-0 flex-1">
-        {label || name} could not be displayed.
+        {t.message(label || name || t.component)}
       </span>
       <button
         type="button"
         onClick={reset}
         className="m-0 shrink-0 cursor-pointer rounded-[0.25rem] border-0 bg-transparent p-0 font-[inherit] max-sm:text-xs font-medium text-(--ui-primary) sm:text-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-primary)"
       >
-        Try again
+        {t.retryText}
       </button>
     </div>
   );
@@ -78,9 +84,14 @@ export class ErrorBoundary extends Component {
     const { error } = this.state;
     if (!error) return this.props.children;
 
-    const { fallback, label, name = "This component" } = this.props;
+    const { fallback, label, name } = this.props;
     if (typeof fallback === "function")
-      return fallback({ error, reset: this.reset, name, label });
+      return fallback({
+        error,
+        reset: this.reset,
+        name: name ?? "This component",
+        label,
+      });
     if (fallback !== undefined) return fallback;
     return (
       <DefaultFallback

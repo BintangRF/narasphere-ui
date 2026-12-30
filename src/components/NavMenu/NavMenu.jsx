@@ -11,6 +11,7 @@ import {
   isGroup,
   openKeys,
 } from "./nav";
+import { useLabels } from "../../lib/labels";
 
 const row =
   "m-0 box-border flex w-full cursor-pointer items-center gap-2 rounded-[0.5rem] border-0 px-3 py-2 text-left font-[inherit] max-sm:text-xs sm:text-sm font-medium no-underline outline-hidden transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-primary)";
@@ -54,7 +55,7 @@ const NavMenu = /* @__PURE__ */ forwardRef(function NavMenu(
   {
     items = [],
     current: currentHref,
-    label = "Main navigation",
+    label,
     onSelect,
     className = "",
     color,
@@ -64,6 +65,7 @@ const NavMenu = /* @__PURE__ */ forwardRef(function NavMenu(
   ref,
 ) {
   const baseId = useId();
+  const t = useLabels("NavMenu", { label: "Main navigation" }, { label });
   const keysToMap = (keys) => Object.fromEntries(keys.map((k) => [k, true]));
   const [open, setOpen] = useState(() =>
     keysToMap(openKeys(items, currentHref, true)),
@@ -220,7 +222,7 @@ const NavMenu = /* @__PURE__ */ forwardRef(function NavMenu(
   return (
     <nav
       ref={ref}
-      aria-label={label}
+      aria-label={t.label}
       className={cn("min-w-0", className)}
       {...accent(color, style)}
       {...props}

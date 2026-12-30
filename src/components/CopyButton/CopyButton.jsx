@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
 import Button from "../Button/Button";
 import { CheckIcon, CopyIcon } from "../../lib/icons";
+import { useLabels } from "../../lib/labels";
 
 /**
  * Copy text to the clipboard. `navigator.clipboard` needs a secure page
@@ -38,10 +39,11 @@ async function copyText(text) {
  *
  * `value` is the text, or a function that returns it when the button is
  * clicked. With no children it is an icon button named by `aria-label`
- * ("Copy" by default, translate it). Children are the text next to the icon,
- * and `copiedText` replaces them for `timeout` milliseconds (2000 by default,
+ * ("Copy" by default). Children are the text next to the icon, and
+ * `copiedText` replaces them for `timeout` milliseconds (2000 by default,
  * 0 keeps it) after a copy. `copiedText` is also what screen readers hear
- * ("Copied" when it is not set), so set it when your page is not in English.
+ * ("Copied" when it is not set). <LabelsProvider> sets both names for the whole
+ * app: `CopyButton: { copyLabel, copiedLabel }`.
  *
  * `onCopy(text)` runs after a successful copy, `onError(error)` when the
  * browser refused (nothing is shown in that case).
@@ -58,13 +60,18 @@ const CopyButton = /* @__PURE__ */ forwardRef(function CopyButton(
     onError,
     onClick,
     variant = "outline",
-    "aria-label": ariaLabel = "Copy",
+    "aria-label": ariaLabel,
     ...props
   },
   ref,
 ) {
   const [copied, setCopied] = useState(false);
   const timer = useRef();
+  const t = useLabels(
+    "CopyButton",
+    { copyLabel: "Copy", copiedLabel: "Copied" },
+    { copyLabel: ariaLabel },
+  );
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -100,7 +107,7 @@ const CopyButton = /* @__PURE__ */ forwardRef(function CopyButton(
         ref={ref}
         variant={variant}
         onClick={handleClick}
-        aria-label={hasText ? undefined : ariaLabel}
+        aria-label={hasText ? undefined : t.copyLabel}
         data-copied={copied ? "" : undefined}
         {...props}
       >
@@ -112,7 +119,7 @@ const CopyButton = /* @__PURE__ */ forwardRef(function CopyButton(
         {hasText && (copied && copiedText ? copiedText : children)}
       </Button>
       <span role="status" className="sr-only">
-        {copied ? copiedText || "Copied" : ""}
+        {copied ? copiedText || t.copiedLabel : ""}
       </span>
     </>
   );

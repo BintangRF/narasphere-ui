@@ -3,6 +3,7 @@ import { accent } from "../../lib/accent";
 import { cn } from "../../lib/cn";
 import { useControllableState, useMergedRef } from "../../lib/hooks";
 import { clampSize, sizeFromKey, sizeFromPointer } from "./size";
+import { useLabels } from "../../lib/labels";
 
 /**
  * Splitter: two panels with a bar between them that you drag to give one more
@@ -31,7 +32,7 @@ const Splitter = /* @__PURE__ */ forwardRef(function Splitter(
     onPositionChange,
     min = 10,
     max = 90,
-    label = "Resize panels",
+    label,
     className = "",
     color,
     style,
@@ -39,6 +40,7 @@ const Splitter = /* @__PURE__ */ forwardRef(function Splitter(
   },
   ref,
 ) {
+  const t = useLabels("Splitter", { label: "Resize panels" }, { label });
   const vertical = direction === "vertical";
   const [value, setValue] = useControllableState({
     value: position,
@@ -98,7 +100,7 @@ const Splitter = /* @__PURE__ */ forwardRef(function Splitter(
       <div
         role="separator"
         tabIndex={0}
-        aria-label={label}
+        aria-label={t.label}
         aria-orientation={vertical ? "horizontal" : "vertical"}
         aria-valuenow={Math.round(share)}
         aria-valuemin={Math.round(Math.min(min, max))}

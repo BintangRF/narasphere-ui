@@ -26,6 +26,7 @@ import {
   useMergedRef,
   usePresence,
 } from "../../lib/hooks";
+import { useLabels } from "../../lib/labels";
 
 const width = "max-w-lg";
 
@@ -166,7 +167,7 @@ const Dialog = /* @__PURE__ */ forwardRef(function Dialog(
     role = "dialog",
     placement = "center",
     showClose = true,
-    closeLabel = "Close",
+    closeLabel,
     closeOnOverlayClick,
     closeOnEscape = true,
     container,
@@ -193,6 +194,7 @@ const Dialog = /* @__PURE__ */ forwardRef(function Dialog(
     },
   });
   const isClient = useIsClient();
+  const t = useLabels("Dialog", { closeLabel: "Close" }, { closeLabel });
   const overlayRef = useRef(null);
   const panelRef = useRef(null);
   const closeRef = useRef(null);
@@ -375,7 +377,7 @@ const Dialog = /* @__PURE__ */ forwardRef(function Dialog(
                     <button
                       ref={closeRef}
                       type="button"
-                      aria-label={closeLabel}
+                      aria-label={t.closeLabel}
                       onClick={() => setOpen(false)}
                       className={closeButtonClass}
                     >

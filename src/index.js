@@ -78,6 +78,9 @@ export {
   setErrorHandler,
 } from "./components/ErrorBoundary";
 
+// Words and language of every component
+export { LabelsProvider } from "./components/Labels";
+
 // Theme (light / dark)
 export {
   ThemeProvider,
