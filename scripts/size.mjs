@@ -244,10 +244,13 @@ const SCENARIOS = [
 // plus about 20% headroom. Raise a number on purpose when a component really
 // needs to grow, never to silence a regression.
 const BUDGETS = {
-  "Button only": 1.8,
-  "Button + Card + Input": 3.5,
-  "Login form (Input, PasswordInput, Checkbox, Button)": 4.3,
-  "DatePicker only": 6.5,
+  // +0.1 to 0.3 KB almost everywhere with the replaceable texts (useLabels, used
+  // by the error boundary that every component has), and +0.2 where a panel
+  // opens in the top layer (usePlacement).
+  "Button only": 2,
+  "Button + Card + Input": 3.7,
+  "Login form (Input, PasswordInput, Checkbox, Button)": 4.5,
+  "DatePicker only": 7,
   "PhoneInput only": 4.2,
   "Theme only (ThemeProvider, ThemeToggle)": 3.2,
   // 3.5 measured when Alert also had a floating type (removed: use toast()).
@@ -269,35 +272,35 @@ const BUDGETS = {
   "Splitter only": 2.8,
   "Sortable only": 3.4,
   // 4.9 with the built-in card design (Badge, Avatar and the calendar icon).
-  "Kanban only": 5.1,
+  "Kanban only": 5.3,
   // The three charts share one small module (scale, legend, tooltip, table view).
-  "Sparkline only": 2.4,
-  "BarChart only": 4.3,
+  "Sparkline only": 2.7,
+  "BarChart only": 4.5,
   "DonutChart only": 3.6,
-  "Indicator only": 2,
-  "TimeAgo only": 2.2,
-  "InlineEdit only": 2.9,
+  "Indicator only": 2.2,
+  "TimeAgo only": 2.3,
+  "InlineEdit only": 3.1,
   // The readers for Word, Excel and CSV are part of it (no library): about 6 KB.
   "FilePreview only": 10.5,
-  "Barcode only": 2.6,
+  "Barcode only": 2.8,
   // Own QR encoder (Reed-Solomon, 8 masks, 40 versions): about 4 KB.
-  "QRCode only": 4.2,
+  "QRCode only": 4.4,
   // Brings Button; the reading itself is the browser's BarcodeDetector.
-  "Scanner only": 4,
+  "Scanner only": 4.1,
   "useKeyboardScanner only": 0.8,
-  "SignaturePad only": 3.3,
+  "SignaturePad only": 3.5,
   // The TreeView is inside it.
-  "TreeSelect only": 6,
+  "TreeSelect only": 6.2,
   // Brings Button; most of the rest is the placing of the panel.
   "Tour only": 4.4,
   // 5.4 for the calendar alone. With the form (`editable`) it brings the Dialog,
   // the date and time pickers and the fields (16.8). The form cannot be loaded
   // later: dist/ is one module, so what it imports stays in the main chunk.
-  "Scheduler only": 17.2,
+  "Scheduler only": 17.9,
   "Popover only": 4,
-  "DropdownMenu only": 4.8,
+  "DropdownMenu only": 5.2,
   "Stat only": 2.4,
-  "Pagination only": 4,
+  "Pagination only": 4.3,
   "DescriptionList only": 1.9,
   "PageHeader only": 2.3,
   "Timeline only": 2.2,
@@ -312,10 +315,10 @@ const BUDGETS = {
   // 25.2 after group by (a prop and a column setting, so it is in every
   // DataTable): the group line, the menu, the state and the address part.
   // 26.6 with the cards of mobile="cards" (the card, its heading and the sort bar).
-  "DataTable only": 27,
-  "DataTable + both extra filters": 27.7,
+  "DataTable only": 27.5,
+  "DataTable + both extra filters": 28.2,
   // toXlsx is a separate export: only a table that imports it carries it.
-  "DataTable + toXlsx": 29,
+  "DataTable + toXlsx": 29.5,
   // 25 before Alert, Dialog and Toast (27.5 measured with them), 35.8 after the
   // 17 display, navigation and input components, 34.9 after the slot system
   // (classNames, data-slot) was removed: intended growth, then a cut. 39.3 after
@@ -334,7 +337,7 @@ const BUDGETS = {
   // 90.2 after DataTable group by.
   // 92.3 after the cards of DataTable.
   // 98.9 after FilePreview.
-  Everything: 100,
+  Everything: 102,
 };
 
 const kb = (bytes) => (bytes / 1024).toFixed(1).padStart(6) + " KB";

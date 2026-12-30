@@ -161,8 +161,11 @@ export function donutArcs(values, circumference, gap) {
   });
 }
 
+const sparkWords = ({ first, last, lowest, highest }) =>
+  `${first} to ${last}, lowest ${lowest}, highest ${highest}`;
+
 /** The words that read a sparkline out loud: where it starts and ends. */
-export function sparkSummary(values, locale) {
+export function sparkSummary(values, locale, words = sparkWords) {
   const real = (Array.isArray(values) ? values : [])
     .map(num)
     .filter((v) => v !== null);
@@ -170,5 +173,10 @@ export function sparkSummary(values, locale) {
   const f = (n) => new Intl.NumberFormat(locale).format(n);
   return real.length === 1
     ? f(real[0])
-    : `${f(real[0])} to ${f(real[real.length - 1])}, lowest ${f(Math.min(...real))}, highest ${f(Math.max(...real))}`;
+    : words({
+        first: f(real[0]),
+        last: f(real[real.length - 1]),
+        lowest: f(Math.min(...real)),
+        highest: f(Math.max(...real)),
+      });
 }

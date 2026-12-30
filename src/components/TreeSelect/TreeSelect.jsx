@@ -17,6 +17,7 @@ import {
   popoverClass,
 } from "../../lib/styles";
 import { ancestorIds, findNode, labelOf, pathTo } from "./path";
+import { useLabels } from "../../lib/labels";
 
 /**
  * TreeSelect: a field that picks one node of a tree (an account, a category, a
@@ -54,12 +55,13 @@ const TreeSelect = /* @__PURE__ */ forwardRef(function TreeSelect(
     readOnly,
     id,
     name,
-    placeholder = "Select…",
+    placeholder: placeholderProp,
+    clearLabel: clearLabelProp,
     onlyLeaves = false,
     clearable = false,
     showPath = false,
     pathSeparator = " / ",
-    emptyMessage = "Nothing to choose",
+    emptyMessage: emptyMessageProp,
     // Any CSS length. Shrinks on short screens.
     maxHeight = "min(20rem, 50vh)",
     className,
@@ -72,6 +74,19 @@ const TreeSelect = /* @__PURE__ */ forwardRef(function TreeSelect(
   ref,
 ) {
   const { fieldId, labelId, descId } = useFieldIds(id, hint, error);
+  const { placeholder, emptyMessage, clearLabel } = useLabels(
+    "TreeSelect",
+    {
+      placeholder: "Select…",
+      emptyMessage: "Nothing to choose",
+      clearLabel: "Clear selection",
+    },
+    {
+      placeholder: placeholderProp,
+      emptyMessage: emptyMessageProp,
+      clearLabel: clearLabelProp,
+    },
+  );
   const panelId = `${fieldId}-tree`;
   const rootRef = useRef(null);
   const controlRef = useRef(null);
@@ -217,7 +232,7 @@ const TreeSelect = /* @__PURE__ */ forwardRef(function TreeSelect(
                 type="button"
                 data-ns-keep
                 tabIndex={-1}
-                aria-label="Clear selection"
+                aria-label={clearLabel}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
                   setSelected(null);
@@ -242,6 +257,7 @@ const TreeSelect = /* @__PURE__ */ forwardRef(function TreeSelect(
             ref={panelRef}
             id={panelId}
             data-max-height={maxHeight}
+            data-stretch=""
             style={{ maxHeight: placement.maxHeight ?? maxHeight }}
             className={cn(
               popoverClass({ side: placement.side }),

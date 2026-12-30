@@ -3,6 +3,7 @@ import PickerShell from "../DatePicker/PickerShell";
 import { cn } from "../../lib/cn";
 import { useControllableState } from "../../lib/hooks";
 import { ClockIcon } from "../../lib/icons";
+import { useLabels } from "../../lib/labels";
 
 const pad = (n) => String(n).padStart(2, "0");
 const periodOf = (h) => (h >= 12 ? "PM" : "AM");
@@ -103,6 +104,19 @@ function Column({ label, items, selected, onPick, autoFocus, resetKey }) {
   );
 }
 
+const DEFAULT_LABELS = {
+  placeholder: "Select time",
+  popoverLabel: "Choose time",
+  clearLabel: "Clear",
+  hoursLabel: "Hours",
+  minutesLabel: "Minutes",
+  secondsLabel: "Seconds",
+  periodLabel: "AM / PM",
+  am: "AM",
+  pm: "PM",
+  nowText: "Now",
+};
+
 /**
  * Time picker with hour, minute and optional second columns, in 24-hour or
  * 12-hour (AM / PM) display. The value is always a 24-hour string, "HH:mm"
@@ -119,7 +133,7 @@ const TimePicker = /* @__PURE__ */ forwardRef(function TimePicker(
     defaultValue = null,
     onChange,
     name,
-    placeholder = "Select time",
+    placeholder,
     clearable = true,
     precision = "minute",
     hour12 = false,
@@ -136,6 +150,7 @@ const TimePicker = /* @__PURE__ */ forwardRef(function TimePicker(
     defaultValue,
     onChange,
   });
+  const t = useLabels("TimePicker", DEFAULT_LABELS, { placeholder });
   // AM / PM picked before any time exists (nothing to derive it from yet).
   const [draftPeriod, setDraftPeriod] = useState(null);
   const parsed = parse(time);
@@ -162,7 +177,7 @@ const TimePicker = /* @__PURE__ */ forwardRef(function TimePicker(
   }));
   const periodItems = ["AM", "PM"].map((p) => ({
     value: p,
-    label: p,
+    label: p === "AM" ? t.am : t.pm,
     disabled: !hours.some((h) => periodOf(h) === p),
   }));
 
@@ -202,7 +217,8 @@ const TimePicker = /* @__PURE__ */ forwardRef(function TimePicker(
   if (parsed) {
     const hh = pad(hour12 ? hour12Of(parsed.h) : parsed.h);
     const rest = `:${pad(parsed.m)}${withSeconds ? `:${pad(parsed.s)}` : ""}`;
-    display = `${hh}${rest}${hour12 ? ` ${periodOf(parsed.h)}` : ""}`;
+    const half = periodOf(parsed.h) === "AM" ? t.am : t.pm;
+    display = `${hh}${rest}${hour12 ? ` ${half}` : ""}`;
   }
 
   return (
@@ -210,13 +226,14 @@ const TimePicker = /* @__PURE__ */ forwardRef(function TimePicker(
       ref={ref}
       icon={<ClockIcon />}
       display={display}
-      placeholder={placeholder}
+      placeholder={t.placeholder}
+      clearLabel={t.clearLabel}
       clearable={clearable}
       onClear={() => {
         setTime(null);
         setDraftPeriod(null);
       }}
-      popoverLabel="Choose time"
+      popoverLabel={t.popoverLabel}
 
       hidden={name && <input type="hidden" name={name} value={time ?? ""} />}
       {...props}
@@ -226,7 +243,7 @@ const TimePicker = /* @__PURE__ */ forwardRef(function TimePicker(
           <div className="flex gap-1 divide-x divide-(--ui-border-subtle)">
             {/* The last column closes the popover. In 12-hour mode that is AM / PM. */}
             <Column
-              label="Hours"
+              label={t.hoursLabel}
               items={hourItems}
               selected={parsed?.h}
               resetKey={period}
@@ -239,7 +256,7 @@ const TimePicker = /* @__PURE__ */ forwardRef(function TimePicker(
             />
             {withMinutes && (
               <Column
-                label="Minutes"
+                label={t.minutesLabel}
                 items={minuteItems}
                 selected={parsed?.m}
 
@@ -251,7 +268,7 @@ const TimePicker = /* @__PURE__ */ forwardRef(function TimePicker(
             )}
             {withSeconds && (
               <Column
-                label="Seconds"
+                label={t.secondsLabel}
                 items={secondItems}
                 selected={parsed?.s}
 
@@ -263,7 +280,7 @@ const TimePicker = /* @__PURE__ */ forwardRef(function TimePicker(
             )}
             {hour12 && (
               <Column
-                label="AM / PM"
+                label={t.periodLabel}
                 items={periodItems}
                 selected={parsed ? period : draftPeriod}
 
@@ -286,7 +303,7 @@ const TimePicker = /* @__PURE__ */ forwardRef(function TimePicker(
               }}
               className="m-0 cursor-pointer rounded-[0.25rem] border-0 bg-transparent px-2 py-1 font-[inherit] text-xs font-medium text-(--ui-primary) hover:bg-(--ui-bg-subtle)"
             >
-              Now
+              {t.nowText}
             </button>
           </div>
         </div>

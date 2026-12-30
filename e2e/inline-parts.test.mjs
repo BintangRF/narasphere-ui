@@ -292,7 +292,7 @@ test(
       true,
       "the focus is on the panel",
     );
-    await dialog.getByText("Step 1 of 4").waitFor();
+    await dialog.getByText("1 / 4").waitFor();
     // The first step has no target: it is in the middle of the screen.
     const mid = await dialog.boundingBox();
     const vp = page.viewportSize();

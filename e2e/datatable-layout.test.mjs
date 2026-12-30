@@ -259,8 +259,8 @@ test(
     const box = boxOf(table);
     const count = async () =>
       Number(
-        (await box.getByText(/\d+ to \d+ of \d+/).textContent()).match(
-          /of (\d+)/,
+        (await box.getByText(/\d+–\d+ \/ \d+/).textContent()).match(
+          /\/ (\d+)/,
         )[1],
       );
 
@@ -295,14 +295,14 @@ test(
     // Leave the view, then come back to it from the menu.
     await box.getByRole("button", { name: "Clear all" }).click();
     await box.getByText("Search: Anna").waitFor({ state: "detached" });
-    await box.getByText("of 137").waitFor();
+    await box.getByText("/ 137").waitFor();
     assert.ok(searched < 137);
     await box.getByRole("button", { name: "Views" }).click();
     const item = page.getByRole("menuitemcheckbox", { name: "Annas" });
     assert.equal(await item.getAttribute("aria-checked"), "false");
     await item.click();
     await box.getByText("Search: Anna").waitFor();
-    await box.getByText(`of ${searched}`).waitFor();
+    await box.getByText(`/ ${searched}`).waitFor();
     await box.getByRole("button", { name: "Views" }).click();
     assert.equal(
       await page
@@ -331,7 +331,7 @@ test(
     const table = tableOf(page, "Orders from the server");
     await table.scrollIntoViewIfNeeded();
     const box = boxOf(table);
-    await box.getByText("1 to 5 of 137").waitFor();
+    await box.getByText("1–5 / 137").waitFor();
     await table
       .getByRole("checkbox", { name: "Select all rows on this page" })
       .check();

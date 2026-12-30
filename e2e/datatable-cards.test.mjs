@@ -57,9 +57,9 @@ test(
     await first.getByText("PO/202612/0182").waitFor();
     await first.getByText("Purchase order number").waitFor();
     assert.equal(await first.getByText("approved").count(), 1);
-    // cardFields is 7: the other fields wait behind "+N more".
+    // cardFields is 7: the other fields wait behind "+N".
     assert.equal(await first.getByText("Warehouse").count(), 0);
-    await first.getByRole("button", { name: /^\+\d+ more$/ }).click();
+    await first.getByRole("button", { name: /^Show \d+ more$/ }).click();
     await first.getByText("Warehouse").waitFor();
     await first.getByText("Buyer").waitFor();
     // card: false leaves a column out of the cards.

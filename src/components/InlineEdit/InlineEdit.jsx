@@ -3,11 +3,16 @@ import { cn } from "../../lib/cn";
 import { useMergedRef } from "../../lib/hooks";
 import { CheckIcon, PencilIcon, XIcon } from "../../lib/icons";
 import { iconButtonClass } from "../../lib/styles";
+import { useLabels } from "../../lib/labels";
 
-const message = (error) =>
-  error instanceof Error && error.message
-    ? error.message
-    : "Could not save. Try again.";
+const DEFAULT_LABELS = {
+  placeholder: "Click to edit",
+  saveError: "Could not save. Try again.",
+  requiredError: "This field is required.",
+  saveLabel: "Save",
+  cancelLabel: "Cancel",
+  editLabel: (label, value) => `${label}: ${value}. Edit`,
+};
 
 /**
  * InlineEdit: text you click to edit where it is. Enter saves, Escape puts the
@@ -37,7 +42,7 @@ const InlineEdit = /* @__PURE__ */ forwardRef(function InlineEdit(
     defaultValue = "",
     onChange,
     label,
-    placeholder = "Click to edit",
+    placeholder,
     multiline = false,
     type = "text",
     disabled = false,
@@ -52,6 +57,7 @@ const InlineEdit = /* @__PURE__ */ forwardRef(function InlineEdit(
   },
   ref,
 ) {
+  const t = useLabels("InlineEdit", DEFAULT_LABELS, { placeholder });
   const controlled = value !== undefined;
   const [inner, setInner] = useState(defaultValue ?? "");
   const current = String((controlled ? value : inner) ?? "");
@@ -97,7 +103,7 @@ const InlineEdit = /* @__PURE__ */ forwardRef(function InlineEdit(
     if (busyRef.current) return;
     const next = draft;
     if (required && next.trim() === "") {
-      setError("This field is required.");
+      setError(t.requiredError);
       return;
     }
     const refused = validate?.(next);
@@ -116,7 +122,7 @@ const InlineEdit = /* @__PURE__ */ forwardRef(function InlineEdit(
       if (!controlled) setInner(next);
       close(focus);
     } catch (e) {
-      setError(message(e));
+      setError(e instanceof Error && e.message ? e.message : t.saveError);
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -153,7 +159,7 @@ const InlineEdit = /* @__PURE__ */ forwardRef(function InlineEdit(
       ? current
       : hasText
         ? shownText
-        : placeholder;
+        : t.placeholder;
   const readOnly = busy;
 
   const fieldClass = cn(
@@ -207,7 +213,7 @@ const InlineEdit = /* @__PURE__ */ forwardRef(function InlineEdit(
             <>
               <button
                 type="button"
-                aria-label="Save"
+                aria-label={t.saveLabel}
                 disabled={busy}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => save(true)}
@@ -217,7 +223,7 @@ const InlineEdit = /* @__PURE__ */ forwardRef(function InlineEdit(
               </button>
               <button
                 type="button"
-                aria-label="Cancel"
+                aria-label={t.cancelLabel}
                 disabled={busy}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => close(true)}
@@ -233,7 +239,7 @@ const InlineEdit = /* @__PURE__ */ forwardRef(function InlineEdit(
           ref={readRef}
           type="button"
           disabled={disabled}
-          aria-label={label ? `${label}: ${spoken}. Edit` : undefined}
+          aria-label={label ? t.editLabel(label, spoken) : undefined}
           onClick={open}
           className={cn(
             "group m-0 inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-[0.5rem] border border-transparent border-solid bg-transparent px-2 py-1 text-left font-[inherit] wrap-anywhere text-(--ui-fg) transition-colors outline-hidden hover:border-(--ui-border) hover:bg-(--ui-bg-muted) focus-visible:outline-2 focus-visible:outline-(--ui-primary) disabled:cursor-default disabled:hover:border-transparent disabled:hover:bg-transparent max-sm:text-xs sm:text-sm",
@@ -242,7 +248,7 @@ const InlineEdit = /* @__PURE__ */ forwardRef(function InlineEdit(
             className,
           )}
         >
-          <span>{hasText ? shownText : placeholder}</span>
+          <span>{hasText ? shownText : t.placeholder}</span>
           {!disabled && (
             <PencilIcon className="size-3.5 shrink-0 text-(--ui-fg-subtle) opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
           )}

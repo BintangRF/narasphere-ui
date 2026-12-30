@@ -84,6 +84,7 @@ import {
   nameOf,
   plain,
 } from "./shared.jsx";
+import { mergeLabels, useLocale, useSharedLabels } from "../../lib/labels";
 
 const DEFAULT_LABELS = {
   search: "Search",
@@ -103,8 +104,10 @@ const DEFAULT_LABELS = {
   sortDefault: "Default",
   sortAscending: "Sort ascending",
   sortDescending: "Sort descending",
-  moreFields: (n) => `+${n} more`,
-  lessFields: "Show less",
+  moreFields: (n) => `+${n}`,
+  lessFields: "−",
+  moreFieldsAriaLabel: (n) => `Show ${n} more`,
+  lessFieldsAriaLabel: "Show less",
   groupBy: "Group by",
   collapseAllGroups: "Collapse all groups",
   expandAllGroups: "Expand all groups",
@@ -140,6 +143,15 @@ const DEFAULT_LABELS = {
     dir
       ? `Sorted by ${name}, ${dir === "asc" ? "ascending" : "descending"}`
       : "Sort removed",
+  yes: "Yes",
+  no: "No",
+  all: "All",
+  min: "Min",
+  max: "Max",
+  minimum: "minimum",
+  maximum: "maximum",
+  from: "from",
+  to: "to",
 };
 
 const align = {
@@ -278,7 +290,7 @@ const DataRow = /* @__PURE__ */ memo(function DataRow({
             >
               {col.cell
                 ? col.cell(value, row, { index })
-                : plain(value, col, ctx.emptyText, ctx.locale)}
+                : plain(value, col, ctx.emptyText, ctx.locale, ctx.labels)}
             </TableCell>
           );
         })}
@@ -563,7 +575,7 @@ const DataTable = /* @__PURE__ */ forwardRef(function DataTable(
     stickyFirstColumn = false,
     label,
     caption,
-    locale,
+    locale: localeProp,
     labels: labelOverrides,
 
     className = "",
@@ -575,10 +587,12 @@ const DataTable = /* @__PURE__ */ forwardRef(function DataTable(
   },
   ref,
 ) {
+  const sharedLabels = useSharedLabels("DataTable");
   const labels = useMemo(
-    () => ({ ...DEFAULT_LABELS, ...labelOverrides }),
-    [labelOverrides],
+    () => mergeLabels(DEFAULT_LABELS, sharedLabels, labelOverrides),
+    [sharedLabels, labelOverrides],
   );
+  const locale = useLocale(localeProp);
   const isServer = mode === "server";
   const rows = Array.isArray(data) ? data : noRows;
   const uid = useId();

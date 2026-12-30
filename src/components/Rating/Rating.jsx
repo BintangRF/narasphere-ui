@@ -4,6 +4,7 @@ import { cn } from "../../lib/cn";
 import { useControllableState } from "../../lib/hooks";
 import { StarIcon } from "../../lib/icons";
 import { fill, starCount } from "./fill";
+import { useLabels } from "../../lib/labels";
 
 // A star is 1em wide: the row sets the font size (1.25rem on a phone, 1.5rem
 // from 40rem up), so a `text-*` class in `className` resizes every star.
@@ -48,7 +49,7 @@ const Rating = /* @__PURE__ */ forwardRef(function Rating(
     max = 5,
     readOnly = false,
     allowClear = true,
-    getLabel = defaultLabel,
+    getLabel: getLabelProp,
     disabled,
     id,
     className,
@@ -60,6 +61,11 @@ const Rating = /* @__PURE__ */ forwardRef(function Rating(
   ref,
 ) {
   const count = starCount(max);
+  const { getLabel } = useLabels(
+    "Rating",
+    { getLabel: defaultLabel },
+    { getLabel: getLabelProp },
+  );
   const { fieldId, labelId, descId } = useFieldIds(id, hint, error);
   const autoName = useId();
   const groupName = name ?? autoName;

@@ -2,6 +2,7 @@ import { forwardRef } from "react";
 import { cn } from "../../lib/cn";
 import { ChevronRightIcon } from "../../lib/icons";
 import { accent } from "../../lib/accent";
+import { useLabels } from "../../lib/labels";
 
 const linkClass =
   "m-0 cursor-pointer rounded-[0.25rem] border-0 bg-transparent p-0 font-[inherit] text-(--ui-fg-muted) no-underline transition-colors hover:text-(--ui-fg) hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-primary)";
@@ -23,7 +24,7 @@ const linkClass =
 const Breadcrumb = /* @__PURE__ */ forwardRef(function Breadcrumb(
   {
     items = [],
-    label = "Breadcrumb",
+    label,
     separator = <ChevronRightIcon />,
     className = "",
 
@@ -33,10 +34,11 @@ const Breadcrumb = /* @__PURE__ */ forwardRef(function Breadcrumb(
   },
   ref,
 ) {
+  const t = useLabels("Breadcrumb", { label: "Breadcrumb" }, { label });
   return (
     <nav
       ref={ref}
-      aria-label={label}
+      aria-label={t.label}
       className={cn("min-w-0", className)}
       {...accent(color, style)}
       {...props}

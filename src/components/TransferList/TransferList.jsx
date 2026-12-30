@@ -11,6 +11,7 @@ import {
   splitOptions,
   toggleAll,
 } from "./transfer";
+import { useLabels } from "../../lib/labels";
 
 const moveButton =
   "m-0 inline-flex cursor-pointer items-center justify-center rounded-[0.5rem] border border-solid border-(--ui-border) bg-(--ui-bg) p-2 text-(--ui-fg) transition-colors hover:bg-(--ui-bg-subtle) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-primary) disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-(--ui-bg)";
@@ -89,10 +90,10 @@ const TransferList = /* @__PURE__ */ forwardRef(function TransferList(
     value,
     defaultValue = [],
     onChange,
-    titles = ["Available", "Selected"],
-    addLabel = "Add selected",
-    removeLabel = "Remove selected",
-    emptyText = "Nothing here",
+    titles,
+    addLabel,
+    removeLabel,
+    emptyText,
     label,
     className = "",
     listClassName = "",
@@ -107,6 +108,16 @@ const TransferList = /* @__PURE__ */ forwardRef(function TransferList(
     defaultValue,
     onChange,
   });
+  const t = useLabels(
+    "TransferList",
+    {
+      titles: ["Available", "Selected"],
+      addLabel: "Add selected",
+      removeLabel: "Remove selected",
+      emptyText: "Nothing here",
+    },
+    { titles, addLabel, removeLabel, emptyText },
+  );
   const values = Array.isArray(current) ? current : [];
   const { left, right } = splitOptions(options, values);
   const [leftChecked, setLeftChecked] = useState([]);
@@ -128,18 +139,18 @@ const TransferList = /* @__PURE__ */ forwardRef(function TransferList(
       {...props}
     >
       <Side
-        title={titles[0]}
+        title={t.titles[0]}
         list={left}
         checked={leftChecked}
         setChecked={setLeftChecked}
-        emptyText={emptyText}
+        emptyText={t.emptyText}
         listClassName={listClassName}
       />
       <div className="items-center justify-center gap-2 max-sm:flex max-sm:flex-row sm:flex sm:flex-col">
         <button
           type="button"
-          aria-label={addLabel}
-          title={addLabel}
+          aria-label={t.addLabel}
+          title={t.addLabel}
           disabled={toAdd.length === 0}
           onClick={() => {
             setCurrent(addValues(values, toAdd));
@@ -151,8 +162,8 @@ const TransferList = /* @__PURE__ */ forwardRef(function TransferList(
         </button>
         <button
           type="button"
-          aria-label={removeLabel}
-          title={removeLabel}
+          aria-label={t.removeLabel}
+          title={t.removeLabel}
           disabled={toRemove.length === 0}
           onClick={() => {
             setCurrent(removeValues(values, toRemove));
@@ -164,11 +175,11 @@ const TransferList = /* @__PURE__ */ forwardRef(function TransferList(
         </button>
       </div>
       <Side
-        title={titles[1]}
+        title={t.titles[1]}
         list={right}
         checked={rightChecked}
         setChecked={setRightChecked}
-        emptyText={emptyText}
+        emptyText={t.emptyText}
         listClassName={listClassName}
       />
     </div>

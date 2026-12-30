@@ -31,9 +31,18 @@ import {
   padL,
   popoverClass,
 } from "../../lib/styles";
+import { useLabels } from "../../lib/labels";
 
 const defaultFilter = (option, query) =>
   String(option.label).toLowerCase().includes(query.trim().toLowerCase());
+
+const DEFAULT_LABELS = {
+  placeholder: "Select…",
+  emptyMessage: "No options found",
+  loadingMessage: "Loading…",
+  removeLabel: (label) => `Remove ${label}`,
+  clearLabel: "Clear selection",
+};
 
 const labelText = (o) =>
   typeof o?.label === "string" ? o.label : String(o?.value ?? "");
@@ -80,7 +89,9 @@ const SelectBase = /* @__PURE__ */ forwardRef(function SelectBase(
     onChange,
     onBlur,
     name,
-    placeholder = "Select…",
+    placeholder: placeholderProp,
+    removeLabel: removeLabelProp,
+    clearLabel: clearLabelProp,
     searchable = false,
     multiple = false,
     clearable = false,
@@ -88,8 +99,8 @@ const SelectBase = /* @__PURE__ */ forwardRef(function SelectBase(
     onSearch,
     searchDebounce = 300,
     filterOption = defaultFilter,
-    emptyMessage = "No options found",
-    loadingMessage = "Loading…",
+    emptyMessage: emptyMessageProp,
+    loadingMessage: loadingMessageProp,
     maxSelected,
     closeOnSelect,
     // Any CSS length. Shrinks on short screens (e.g. phones in landscape).
@@ -100,6 +111,15 @@ const SelectBase = /* @__PURE__ */ forwardRef(function SelectBase(
   },
   ref,
 ) {
+  // One name for the three of them: SelectDropdown, SearchSelect, MultiSelect.
+  const { placeholder, emptyMessage, loadingMessage, removeLabel, clearLabel } =
+    useLabels("SelectDropdown", DEFAULT_LABELS, {
+      placeholder: placeholderProp,
+      emptyMessage: emptyMessageProp,
+      loadingMessage: loadingMessageProp,
+      removeLabel: removeLabelProp,
+      clearLabel: clearLabelProp,
+    });
   const { fieldId, labelId, descId } = useFieldIds(id, hint, error);
   const listId = `${fieldId}-listbox`;
   const rootRef = useRef(null);
@@ -374,7 +394,7 @@ const SelectBase = /* @__PURE__ */ forwardRef(function SelectBase(
               type="button"
               data-ns-keep
               tabIndex={-1}
-              aria-label={`Remove ${labelText(o)}`}
+              aria-label={removeLabel(labelText(o))}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => removeValue(v)}
               className={iconButtonClass}
@@ -507,7 +527,7 @@ const SelectBase = /* @__PURE__ */ forwardRef(function SelectBase(
                 type="button"
                 data-ns-keep
                 tabIndex={-1}
-                aria-label="Clear selection"
+                aria-label={clearLabel}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={clearAll}
                 className={iconButtonClass}
@@ -534,6 +554,7 @@ const SelectBase = /* @__PURE__ */ forwardRef(function SelectBase(
             aria-multiselectable={multiple || undefined}
             onMouseDown={(e) => e.preventDefault()}
             data-max-height={listMaxHeight}
+            data-stretch=""
             style={{ maxHeight: placement.maxHeight ?? listMaxHeight }}
             className={cn(
               popoverClass({ side: placement.side }),

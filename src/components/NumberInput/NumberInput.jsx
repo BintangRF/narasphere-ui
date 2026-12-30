@@ -18,6 +18,7 @@ import {
   padL,
   padR,
 } from "../../lib/styles";
+import { useLabels } from "../../lib/labels";
 
 const toNumber = (v) => {
   if (v === "" || v == null) return null;
@@ -58,6 +59,8 @@ const NumberInput = /* @__PURE__ */ forwardRef(function NumberInput(
     decimals,
     decimalSeparator = ".",
     showControls = true,
+    decreaseLabel,
+    increaseLabel,
     disabled,
     readOnly,
     value,
@@ -162,6 +165,12 @@ const NumberInput = /* @__PURE__ */ forwardRef(function NumberInput(
     if (n !== (num ?? null)) setNum(n);
   }
 
+  const t = useLabels(
+    "NumberInput",
+    { decreaseLabel: "Decrease", increaseLabel: "Increase" },
+    { decreaseLabel, increaseLabel },
+  );
+
   function bump(direction) {
     if (disabled || readOnly) return;
     let next = (num ?? 0) + direction * stepSize;
@@ -238,7 +247,7 @@ const NumberInput = /* @__PURE__ */ forwardRef(function NumberInput(
             <button
               type="button"
               tabIndex={-1}
-              aria-label="Decrease"
+              aria-label={t.decreaseLabel}
               onClick={() => bump(-1)}
               disabled={locked || !canDecrease}
               className={cn(stepperClass, "rounded-l-[0.5rem]")}
@@ -280,7 +289,7 @@ const NumberInput = /* @__PURE__ */ forwardRef(function NumberInput(
             <button
               type="button"
               tabIndex={-1}
-              aria-label="Increase"
+              aria-label={t.increaseLabel}
               onClick={() => bump(1)}
               disabled={locked || !canIncrease}
               className={cn(stepperClass, "rounded-r-[0.5rem]")}

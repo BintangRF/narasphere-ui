@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 import SliderBase from "../Slider/SliderBase";
+import { useLabels } from "../../lib/labels";
 
 /**
  * Pick a range with two thumbs. Value is [min, max].
@@ -17,11 +18,16 @@ const RangeSlider = /* @__PURE__ */ forwardRef(function RangeSlider(
     onChangeEnd,
     min = 0,
     max = 100,
-    thumbLabels = ["Minimum", "Maximum"],
+    thumbLabels,
     ...props
   },
   ref,
 ) {
+  const t = useLabels(
+    "RangeSlider",
+    { thumbLabels: ["Minimum", "Maximum"] },
+    { thumbLabels },
+  );
   return (
     <SliderBase
       ref={ref}
@@ -31,7 +37,7 @@ const RangeSlider = /* @__PURE__ */ forwardRef(function RangeSlider(
       defaultValues={defaultValue ?? [min, max]}
       onValuesChange={onChange}
       onValuesCommit={onChangeEnd}
-      thumbLabels={thumbLabels}
+      thumbLabels={t.thumbLabels}
       {...props}
     />
   );

@@ -3,6 +3,7 @@ import { accent } from "../../lib/accent";
 import { cn } from "../../lib/cn";
 import { DataTableView, useRoving } from "./parts";
 import { MAX_SERIES, donutArcs, foldOther, num, seriesColor } from "./scale";
+import { useLabels, useLocale } from "../../lib/labels";
 
 // The ring is drawn in a box of 100 units: radius 40, thickness 14.
 const RADIUS = 40;
@@ -30,8 +31,8 @@ const DonutChart = /* @__PURE__ */ forwardRef(function DonutChart(
   {
     data,
     maxSegments = 6,
-    otherLabel = "Other",
-    locale,
+    otherLabel: otherLabelProp,
+    locale: localeProp,
     formatValue,
     label,
     children,
@@ -43,6 +44,12 @@ const DonutChart = /* @__PURE__ */ forwardRef(function DonutChart(
   },
   ref,
 ) {
+  const locale = useLocale(localeProp);
+  const { otherLabel, valueLabel, shareLabel } = useLabels(
+    "DonutChart",
+    { otherLabel: "Other", valueLabel: "Value", shareLabel: "Share" },
+    { otherLabel: otherLabelProp },
+  );
   const fmt = formatValue ?? ((v) => new Intl.NumberFormat(locale).format(v));
   const pct = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const [active, setActive] = useState(null);
@@ -177,7 +184,7 @@ const DonutChart = /* @__PURE__ */ forwardRef(function DonutChart(
 
       <DataTableView
         caption={label}
-        head={["", "Value", "Share"]}
+        head={["", valueLabel, shareLabel]}
         rows={items.map((item, i) => [
           item.label,
           fmt(item.value),

@@ -133,8 +133,8 @@ test(
     const table = tableOf(page, "Orders to import into");
     const box = boxOf(table);
     await table.scrollIntoViewIfNeeded();
-    const before = await box.getByText(/of \d+$/).textContent();
-    const total = Number(before.match(/of (\d+)/)[1]);
+    const before = await box.getByText(/\/ \d+$/).textContent();
+    const total = Number(before.match(/\/ (\d+)/)[1]);
 
     await box.getByRole("button", { name: "Import" }).click();
     const dialog = page.getByRole("dialog", { name: "Import orders" });
@@ -160,7 +160,7 @@ test(
     await dialog.getByRole("button", { name: "Import 2 rows" }).waitFor();
     await dialog.getByRole("button", { name: "Import 2 rows" }).click();
     await dialog.waitFor({ state: "detached" });
-    await box.getByText(`of ${total + 2}`).waitFor();
+    await box.getByText(`/ ${total + 2}`).waitFor();
     assert.ok(await table.getByText("Lee, Ann").count());
   }),
 );

@@ -12,21 +12,33 @@ const endOfMonth = (d) => new Date(d.getFullYear(), d.getMonth() + 1, 0);
 /**
  * The ready-made list: Today, Yesterday, Last 7 days, Last 30 days, This month,
  * Last month. A `range` is a function of today's date, so a page left open
- * overnight still gives the right days. Copy the list to translate or extend it.
+ * overnight still gives the right days. <LabelsProvider> renames them by
+ * `labelKey`; copy the list to extend it.
  */
 export const dateRangePresets = [
-  { label: "Today", range: (t) => ({ from: t, to: t }) },
+  { labelKey: "today", label: "Today", range: (t) => ({ from: t, to: t }) },
   {
+    labelKey: "yesterday",
     label: "Yesterday",
     range: (t) => ({ from: addDays(t, -1), to: addDays(t, -1) }),
   },
-  { label: "Last 7 days", range: (t) => ({ from: addDays(t, -6), to: t }) },
-  { label: "Last 30 days", range: (t) => ({ from: addDays(t, -29), to: t }) },
   {
+    labelKey: "last7Days",
+    label: "Last 7 days",
+    range: (t) => ({ from: addDays(t, -6), to: t }),
+  },
+  {
+    labelKey: "last30Days",
+    label: "Last 30 days",
+    range: (t) => ({ from: addDays(t, -29), to: t }),
+  },
+  {
+    labelKey: "thisMonth",
     label: "This month",
     range: (t) => ({ from: startOfMonth(t), to: endOfMonth(t) }),
   },
   {
+    labelKey: "lastMonth",
     label: "Last month",
     range: (t) => {
       const m = addMonths(startOfMonth(t), -1);

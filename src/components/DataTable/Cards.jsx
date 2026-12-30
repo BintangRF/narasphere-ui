@@ -31,7 +31,7 @@ function show(col, row, index, ctx) {
   const value = col.get(row);
   return col.cell
     ? col.cell(value, row, { index })
-    : plain(value, col, ctx.emptyText, ctx.locale);
+    : plain(value, col, ctx.emptyText, ctx.locale, ctx.labels);
 }
 
 function Field({ field, row, index, ctx }) {
@@ -155,6 +155,16 @@ export const CardItem = /* @__PURE__ */ memo(function CardItem({
         <button
           type="button"
           aria-expanded={more}
+          // The default texts are symbols: give those a name in words.
+          aria-label={
+            more
+              ? labels.lessFields === "−"
+                ? labels.lessFieldsAriaLabel
+                : undefined
+              : labels.moreFields(hidden) === `+${hidden}`
+                ? labels.moreFieldsAriaLabel(hidden)
+                : undefined
+          }
           onClick={() => setMore((on) => !on)}
           className="m-0 mt-2 inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-[inherit] font-medium text-(--ui-fg-muted) hover:text-(--ui-fg) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-primary) max-sm:text-xs sm:text-sm"
         >

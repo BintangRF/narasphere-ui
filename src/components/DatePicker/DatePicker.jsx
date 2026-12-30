@@ -4,6 +4,7 @@ import PickerShell from "./PickerShell";
 import { useControllableState } from "../../lib/hooks";
 import { formatDate, toISODate } from "../../lib/date";
 import { CalendarIcon } from "../../lib/icons";
+import { useLabels, useLocale } from "../../lib/labels";
 
 /**
  * Date picker with a popover calendar. Value is a Date (or null).
@@ -20,10 +21,10 @@ const DatePicker = /* @__PURE__ */ forwardRef(function DatePicker(
     defaultValue = null,
     onChange,
     name,
-    placeholder = "Select date",
+    placeholder,
     clearable = true,
     format,
-    locale = "en-US",
+    locale: localeProp,
     weekStartsOn = 1,
     yearRange,
     min,
@@ -39,6 +40,16 @@ const DatePicker = /* @__PURE__ */ forwardRef(function DatePicker(
     defaultValue,
     onChange,
   });
+  const locale = useLocale(localeProp, "en-US");
+  const t = useLabels(
+    "DatePicker",
+    {
+      placeholder: "Select date",
+      popoverLabel: "Choose date",
+      clearLabel: "Clear",
+    },
+    { placeholder },
+  );
   const display = date
     ? format
       ? format(date)
@@ -50,10 +61,11 @@ const DatePicker = /* @__PURE__ */ forwardRef(function DatePicker(
       ref={ref}
       icon={<CalendarIcon />}
       display={display}
-      placeholder={placeholder}
+      placeholder={t.placeholder}
+      clearLabel={t.clearLabel}
       clearable={clearable}
       onClear={() => setDate(null)}
-      popoverLabel="Choose date"
+      popoverLabel={t.popoverLabel}
 
       hidden={
         name && <input type="hidden" name={name} value={toISODate(date)} />

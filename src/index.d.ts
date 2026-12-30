@@ -373,6 +373,10 @@ export interface PasswordInputOwn {
   autoComplete?: string;
   /** @default auto */
   id?: string;
+  /** @default "Show password" */
+  showPasswordLabel?: string;
+  /** @default "Hide password" */
+  hidePasswordLabel?: string;
   className?: string;
   wrapperClassName?: string;
   color?: string;
@@ -442,6 +446,10 @@ export interface NumberInputOwn {
   name?: string;
   /** @default auto */
   id?: string;
+  /** @default "Decrease" */
+  decreaseLabel?: string;
+  /** @default "Increase" */
+  increaseLabel?: string;
   className?: string;
   wrapperClassName?: string;
   color?: string;
@@ -512,6 +520,8 @@ export interface SearchInputOwn {
   placeholder?: string;
   /** @default auto */
   id?: string;
+  /** @default "Clear search" */
+  clearLabel?: string;
   className?: string;
   wrapperClassName?: string;
   color?: string;
@@ -576,6 +586,9 @@ export interface SelectDropdownOwn {
   maxHeight?: string | number;
   /** @default auto */
   id?: string;
+  removeLabel?: (label: string) => string;
+  /** @default "Clear selection" */
+  clearLabel?: string;
   className?: string;
   wrapperClassName?: string;
   color?: string;
@@ -624,6 +637,9 @@ export interface SearchSelectOwn {
   searchDebounce?: number;
   /** @default label contains the query */
   filterOption?: (option: DropdownOption, query: string) => boolean;
+  removeLabel?: (label: string) => string;
+  /** @default "Clear selection" */
+  clearLabel?: string;
   className?: string;
   wrapperClassName?: string;
   color?: string;
@@ -677,6 +693,9 @@ export interface MultiSelectOwn {
   searchDebounce?: number;
   /** @default label contains the query */
   filterOption?: (option: DropdownOption, query: string) => boolean;
+  removeLabel?: (label: string) => string;
+  /** @default "Clear selection" */
+  clearLabel?: string;
   className?: string;
   wrapperClassName?: string;
   color?: string;
@@ -1018,6 +1037,8 @@ export interface TagInputOwn {
   placeholder?: string;
   /** @default auto */
   id?: string;
+  removeLabel?: (tag: string) => string;
+  maxError?: (max: number) => string;
   className?: string;
   wrapperClassName?: string;
   color?: string;
@@ -1171,6 +1192,8 @@ export interface PhoneInputOwn {
   placeholder?: string;
   /** @default auto */
   id?: string;
+  /** @default "Country code" */
+  countryLabel?: string;
   className?: string;
   wrapperClassName?: string;
   color?: string;
@@ -1782,13 +1805,15 @@ export interface PaginationOwn {
   pageSizes?: number[];
   /** @default false */
   showSummary?: boolean;
+  /** @default "21–30 / 47" */
   getSummary?: (range: {
     from: number;
     to: number;
     total: number;
   }) => ReactNode;
-  /** @default "Rows per page" */
   pageSizeLabel?: string;
+  /** @default "Rows per page" */
+  pageSizeAriaLabel?: string;
   page?: number;
   /** @default 1 */
   defaultPage?: number;
@@ -2151,6 +2176,8 @@ export interface TreeSelectOwn {
   /** @default "min(20rem, 50vh)" */
   maxHeight?: string;
   name?: string;
+  /** @default "Clear selection" */
+  clearLabel?: string;
   className?: string;
   wrapperClassName?: string;
   color?: string;
@@ -2174,6 +2201,7 @@ export interface TourOwn {
   onStepChange?: (step: number) => void;
   onFinish?: () => void;
   labels?: { back?: string; next?: string; skip?: string; done?: string };
+  /** @default "1 / 4" */
   stepLabel?: (index: number, count: number) => string;
   className?: string;
   color?: string;
@@ -2445,6 +2473,12 @@ export interface CalendarOwn {
   min?: Date;
   max?: Date;
   isDateDisabled?: (date: Date) => boolean;
+  labels?: {
+    previousMonth?: string;
+    nextMonth?: string;
+    month?: string;
+    year?: string;
+  };
   locale?: string;
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   yearRange?: [number, number];
@@ -2603,6 +2637,14 @@ export declare function ThemeProvider(props: ThemeProviderProps): ReactElement;
 export interface ThemeToggleProps {
   variant?: "icon" | "segmented";
   showLabels?: boolean;
+  labels?: {
+    light?: string;
+    dark?: string;
+    system?: string;
+    label?: string;
+    toLight?: string;
+    toDark?: string;
+  };
   className?: string;
   color?: string;
 }
@@ -2841,6 +2883,8 @@ export interface DataTableLabels {
   sortDescending?: string;
   moreFields?: (count: number) => string;
   lessFields?: string;
+  moreFieldsAriaLabel?: (count: number) => string;
+  lessFieldsAriaLabel?: string;
   collapseAllGroups?: string;
   expandAllGroups?: string;
   emptyGroup?: string;
@@ -2926,3 +2970,61 @@ export declare const dateRangeFilter: DataTableFilter<{
 }>;
 /** Several values for a column; the cell must be one of them. */
 export declare const multiSelectFilter: DataTableFilter<string[]>;
+
+export type LabelsName =
+  | "Alert"
+  | "AppShell"
+  | "Avatar"
+  | "BarChart"
+  | "Barcode"
+  | "Breadcrumb"
+  | "Calendar"
+  | "Carousel"
+  | "CommandPalette"
+  | "CopyButton"
+  | "DataTable"
+  | "DatePicker"
+  | "DateRangePicker"
+  | "Dialog"
+  | "DonutChart"
+  | "ErrorBoundary"
+  | "FilePreview"
+  | "FileUpload"
+  | "Form"
+  | "InlineEdit"
+  | "Kanban"
+  | "Link"
+  | "NavMenu"
+  | "NumberInput"
+  | "Pagination"
+  | "PasswordInput"
+  | "PhoneInput"
+  | "QRCode"
+  | "RangeSlider"
+  | "Rating"
+  | "Scanner"
+  | "Scheduler"
+  | "SearchInput"
+  | "SearchSelect"
+  | "SelectDropdown"
+  | "SignaturePad"
+  | "Sortable"
+  | "Sparkline"
+  | "Spinner"
+  | "Splitter"
+  | "TagInput"
+  | "ThemeToggle"
+  | "TimePicker"
+  | "Toaster"
+  | "Tour"
+  | "TransferList"
+  | "TreeSelect";
+
+/** The texts by component name: the keys are on the Language docs page. */
+export type Labels = Partial<Record<LabelsName, Record<string, any>>>;
+
+export declare function LabelsProvider(props: {
+  labels?: Labels;
+  locale?: string;
+  children?: ReactNode;
+}): ReactElement;

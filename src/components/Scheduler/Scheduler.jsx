@@ -23,6 +23,7 @@ import {
   toDate,
   weekDays,
 } from "./schedule";
+import { mergeLabels, useLocale, useSharedLabels } from "../../lib/labels";
 
 const defaultLabels = {
   today: "Today",
@@ -47,6 +48,8 @@ const defaultLabels = {
   delete: "Delete",
   required: "Required",
   endError: "The end must be after the start.",
+  label: "Schedule",
+  view: "View",
   colors: {
     primary: "Default",
     info: "Blue",
@@ -125,7 +128,7 @@ const Scheduler = /* @__PURE__ */ forwardRef(function Scheduler(
     onDateChange,
     views = ["month", "week", "day"],
     weekStartsOn = 1,
-    locale,
+    locale: localeProp,
     maxEventsPerDay = 3,
     slotMinutes = 30,
     onEventClick,
@@ -139,7 +142,7 @@ const Scheduler = /* @__PURE__ */ forwardRef(function Scheduler(
     onEventUpdate,
     onEventDelete,
     labels,
-    label = "Schedule",
+    label,
     className = "",
     color,
     style,
@@ -147,11 +150,14 @@ const Scheduler = /* @__PURE__ */ forwardRef(function Scheduler(
   },
   ref,
 ) {
-  const text = {
-    ...defaultLabels,
-    ...labels,
-    colors: { ...defaultLabels.colors, ...labels?.colors },
-  };
+  const shared = useSharedLabels("Scheduler");
+  const text = mergeLabels(defaultLabels, shared, labels, { label });
+  text.colors = mergeLabels(
+    defaultLabels.colors,
+    shared?.colors,
+    labels?.colors,
+  );
+  const locale = useLocale(localeProp);
   const offered = views.filter((v) => ["month", "week", "day"].includes(v));
   const [rawView, setView] = useControllableState({
     value: view,
@@ -221,7 +227,7 @@ const Scheduler = /* @__PURE__ */ forwardRef(function Scheduler(
   const eventLabel = (event, span) => {
     const t = event.title ?? "";
     if (!span || span.allDay) return t;
-    return `${t}, ${timeFmt.format(span.start)} to ${timeFmt.format(span.end)}`;
+    return `${t}, ${timeFmt.format(span.start)} – ${timeFmt.format(span.end)}`;
   };
 
   // A render function, not a component: it must not be a new component type on
@@ -554,7 +560,7 @@ const Scheduler = /* @__PURE__ */ forwardRef(function Scheduler(
   return (
     <section
       ref={ref}
-      aria-label={label}
+      aria-label={text.label}
       data-view={current}
       className={cn(
         "box-border flex min-w-0 flex-col overflow-hidden rounded-[0.75rem] border border-solid border-(--ui-border) bg-(--ui-bg) text-(--ui-fg)",
@@ -610,7 +616,7 @@ const Scheduler = /* @__PURE__ */ forwardRef(function Scheduler(
         {offered.length > 1 && (
           <div
             role="group"
-            aria-label="View"
+            aria-label={text.view}
             className="inline-flex overflow-hidden rounded-[0.5rem] border border-solid border-(--ui-border) max-sm:order-4 max-sm:w-full"
           >
             {offered.map((v) => (

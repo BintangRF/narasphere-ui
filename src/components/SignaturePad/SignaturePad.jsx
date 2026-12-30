@@ -8,6 +8,7 @@ import {
 } from "react";
 import { cn } from "../../lib/cn";
 import { drawStrokes, drawTyped, isBlank, toFraction } from "./strokes";
+import { useLabels } from "../../lib/labels";
 
 // The size of one CSS rem in canvas pixels: the line is a share of the text.
 function remInPixels(canvas) {
@@ -41,11 +42,11 @@ const INK_ON_PAPER = "#111827";
  */
 const SignaturePad = /* @__PURE__ */ forwardRef(function SignaturePad(
   {
-    label = "Signature",
-    placeholder = "Sign here",
+    label,
+    placeholder,
     typed = false,
-    typedLabel = "Or type your name",
-    clearLabel = "Clear",
+    typedLabel,
+    clearLabel,
     onChange,
     name,
     color,
@@ -56,6 +57,16 @@ const SignaturePad = /* @__PURE__ */ forwardRef(function SignaturePad(
   },
   ref,
 ) {
+  const t = useLabels(
+    "SignaturePad",
+    {
+      label: "Signature",
+      placeholder: "Sign here",
+      typedLabel: "Or type your name",
+      clearLabel: "Clear",
+    },
+    { label, placeholder, typedLabel, clearLabel },
+  );
   const canvasRef = useRef(null);
   const strokes = useRef([]);
   const current = useRef(null);
@@ -225,7 +236,7 @@ const SignaturePad = /* @__PURE__ */ forwardRef(function SignaturePad(
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label={label}
+          aria-label={t.label}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -245,7 +256,7 @@ const SignaturePad = /* @__PURE__ */ forwardRef(function SignaturePad(
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-[30%] text-center text-(--ui-fg-subtle) max-sm:text-xs sm:text-sm"
           >
-            {placeholder}
+            {t.placeholder}
           </span>
         )}
       </div>
@@ -256,8 +267,8 @@ const SignaturePad = /* @__PURE__ */ forwardRef(function SignaturePad(
             value={text}
             disabled={disabled}
             onChange={onType}
-            aria-label={typedLabel}
-            placeholder={typedLabel}
+            aria-label={t.typedLabel}
+            placeholder={t.typedLabel}
             className="m-0 box-border min-w-0 flex-1 rounded-[0.5rem] border border-solid border-(--ui-border) bg-(--ui-bg) px-2 py-1 font-[inherit] text-(--ui-fg) outline-hidden focus-visible:outline-2 focus-visible:outline-(--ui-primary) disabled:opacity-60 max-sm:text-xs sm:text-sm"
           />
         )}
@@ -267,7 +278,7 @@ const SignaturePad = /* @__PURE__ */ forwardRef(function SignaturePad(
           onClick={clear}
           className="m-0 ml-auto cursor-pointer rounded-[0.5rem] border border-solid border-(--ui-border) bg-transparent px-3 py-1 font-[inherit] text-(--ui-fg-label) outline-hidden hover:bg-(--ui-bg-muted) focus-visible:outline-2 focus-visible:outline-(--ui-primary) disabled:cursor-not-allowed disabled:opacity-50 max-sm:text-xs sm:text-sm"
         >
-          {clearLabel}
+          {t.clearLabel}
         </button>
       </div>
       {name && <input type="hidden" name={name} value={data ?? ""} />}

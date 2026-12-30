@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 import SelectBase from "../SelectDropdown/SelectBase";
+import { useLabels } from "../../lib/labels";
 
 /**
  * Dropdown with a search box. Filters locally, or pass `onSearch` +
@@ -11,13 +12,18 @@ import SelectBase from "../SelectDropdown/SelectBase";
  * `data-checked` (box), `data-loading` (empty). See SelectBase.
  */
 const SearchSelect = /* @__PURE__ */ forwardRef(function SearchSelect(
-  { placeholder = "Search…", ...props },
+  { placeholder, ...props },
   ref,
 ) {
+  const t = useLabels(
+    "SearchSelect",
+    { placeholder: "Search…" },
+    { placeholder },
+  );
   return (
     <SelectBase
       ref={ref}
-      placeholder={placeholder}
+      placeholder={t.placeholder}
       {...props}
       searchable
       multiple={false}

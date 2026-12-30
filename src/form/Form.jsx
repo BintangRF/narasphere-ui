@@ -10,6 +10,7 @@ import Button from "../components/Button";
 import { cn } from "../lib/cn";
 import { AlertIcon } from "../lib/icons";
 import { schemaResolver } from "./zodResolver";
+import { useLabels } from "../lib/labels";
 
 /** First error message in an error object (handles nested errors like { from, to }). */
 export function messageOf(error) {
@@ -27,6 +28,12 @@ export function useFormOrThrow(component) {
   if (!ctx) throw new Error(`<${component}> must be used inside <Form>.`);
   return ctx;
 }
+
+const FORM_LABELS = {
+  submitText: "Submit",
+  resetText: "Reset",
+  submitError: "Something went wrong. Please try again.",
+};
 
 /**
  * A <form> wired to React Hook Form.
@@ -58,6 +65,7 @@ export function Form({
     mode,
   });
   const form = externalForm ?? internalForm;
+  const t = useLabels("Form", FORM_LABELS);
 
   const submit = form.handleSubmit(async (values) => {
     try {
@@ -68,7 +76,7 @@ export function Form({
       if (!form.formState.errors.root) {
         form.setError("root", {
           type: "submit",
-          message: error?.message || "Something went wrong. Please try again.",
+          message: error?.message || t.submitError,
         });
       }
       console.error(error);
@@ -127,7 +135,7 @@ export function FormField({ name, rules, render }) {
  * (while onSubmit is running).
  */
 export function FormSubmit({
-  children = "Submit",
+  children,
   loadingText,
   disabled,
 
@@ -135,6 +143,8 @@ export function FormSubmit({
 }) {
   const { formState } = useFormOrThrow("FormSubmit");
   const busy = formState.isSubmitting;
+  const t = useLabels("Form", FORM_LABELS);
+  const content = children ?? t.submitText;
   return (
     <Button
       type="submit"
@@ -144,7 +154,7 @@ export function FormSubmit({
 
       {...props}
     >
-      {busy && loadingText ? loadingText : children}
+      {busy && loadingText ? loadingText : content}
     </Button>
   );
 }
@@ -155,13 +165,14 @@ export function FormSubmit({
  * It renders a Button: `className` and every other prop go to it.
  */
 export function FormReset({
-  children = "Reset",
+  children,
   variant = "outline",
   onClick,
 
   ...props
 }) {
   const { reset } = useFormOrThrow("FormReset");
+  const t = useLabels("Form", FORM_LABELS);
   return (
     <Button
       type="button"
@@ -173,7 +184,7 @@ export function FormReset({
 
       {...props}
     >
-      {children}
+      {children ?? t.resetText}
     </Button>
   );
 }

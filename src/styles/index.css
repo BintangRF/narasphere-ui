@@ -236,6 +236,19 @@
 }
 
 /*
+ * Floating panels (menus, lists, calendars) sit in the browser's top layer, so
+ * a scrolling table or dialog cannot cut them off. This undoes what a browser
+ * gives a popover; the panel's own classes still win.
+ */
+@layer base {
+  :where([data-ns-popup]) {
+    padding: 0;
+    overflow: visible;
+    color: inherit;
+  }
+}
+
+/*
  * Enter and exit animations of Dialog and Toaster. The components only use
  * them when the user has not asked for reduced motion (`motion-safe:`), and
  * they wait for the exit animation to end before removing the element.

@@ -72,6 +72,12 @@ export interface CalendarOwn {
   min?: Date;
   max?: Date;
   isDateDisabled?: (date: Date) => boolean;
+  labels?: {
+    previousMonth?: string;
+    nextMonth?: string;
+    month?: string;
+    year?: string;
+  };
   locale?: string;
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   yearRange?: [number, number];
@@ -230,6 +236,14 @@ export declare function ThemeProvider(props: ThemeProviderProps): ReactElement;
 export interface ThemeToggleProps {
   variant?: "icon" | "segmented";
   showLabels?: boolean;
+  labels?: {
+    light?: string;
+    dark?: string;
+    system?: string;
+    label?: string;
+    toLight?: string;
+    toDark?: string;
+  };
   className?: string;
   color?: string;
 }
@@ -468,6 +482,8 @@ export interface DataTableLabels {
   sortDescending?: string;
   moreFields?: (count: number) => string;
   lessFields?: string;
+  moreFieldsAriaLabel?: (count: number) => string;
+  lessFieldsAriaLabel?: string;
   collapseAllGroups?: string;
   expandAllGroups?: string;
   emptyGroup?: string;
@@ -553,3 +569,61 @@ export declare const dateRangeFilter: DataTableFilter<{
 }>;
 /** Several values for a column; the cell must be one of them. */
 export declare const multiSelectFilter: DataTableFilter<string[]>;
+
+export type LabelsName =
+  | "Alert"
+  | "AppShell"
+  | "Avatar"
+  | "BarChart"
+  | "Barcode"
+  | "Breadcrumb"
+  | "Calendar"
+  | "Carousel"
+  | "CommandPalette"
+  | "CopyButton"
+  | "DataTable"
+  | "DatePicker"
+  | "DateRangePicker"
+  | "Dialog"
+  | "DonutChart"
+  | "ErrorBoundary"
+  | "FilePreview"
+  | "FileUpload"
+  | "Form"
+  | "InlineEdit"
+  | "Kanban"
+  | "Link"
+  | "NavMenu"
+  | "NumberInput"
+  | "Pagination"
+  | "PasswordInput"
+  | "PhoneInput"
+  | "QRCode"
+  | "RangeSlider"
+  | "Rating"
+  | "Scanner"
+  | "Scheduler"
+  | "SearchInput"
+  | "SearchSelect"
+  | "SelectDropdown"
+  | "SignaturePad"
+  | "Sortable"
+  | "Sparkline"
+  | "Spinner"
+  | "Splitter"
+  | "TagInput"
+  | "ThemeToggle"
+  | "TimePicker"
+  | "Toaster"
+  | "Tour"
+  | "TransferList"
+  | "TreeSelect";
+
+/** The texts by component name: the keys are on the Language docs page. */
+export type Labels = Partial<Record<LabelsName, Record<string, any>>>;
+
+export declare function LabelsProvider(props: {
+  labels?: Labels;
+  locale?: string;
+  children?: ReactNode;
+}): ReactElement;

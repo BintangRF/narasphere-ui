@@ -8,11 +8,13 @@ export const nameOf = (col) =>
   typeof col.header === "string" ? col.header : col.key;
 
 /** The text of a cell that has no `cell` function. */
-export function plain(value, col, emptyText, locale) {
+export function plain(value, col, emptyText, locale, labels) {
   if (isNil(value)) return emptyText;
   if (isValidElement(value)) return value;
   if (typeof value === "boolean")
-    return value ? (col.trueLabel ?? "Yes") : (col.falseLabel ?? "No");
+    return value
+      ? (col.trueLabel ?? labels?.yes ?? "Yes")
+      : (col.falseLabel ?? labels?.no ?? "No");
   if (value instanceof Date) return value.toLocaleDateString(locale);
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);
@@ -40,7 +42,7 @@ export function groupName(col, group, index, labels, locale) {
       ? col.groupLabel(value, group.rows)
       : col.cell
         ? col.cell(value, group.rows[0], { index, group: true })
-        : plain(value, col, labels.emptyGroup, locale);
+        : plain(value, col, labels.emptyGroup, locale, labels);
   const name =
     typeof node === "string" || typeof node === "number"
       ? String(node)

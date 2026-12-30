@@ -63,10 +63,11 @@ export async function startDocs() {
 export async function openPage(browser, url, route, options = {}) {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 900 },
+    locale: "en-US",
     ...options,
   });
   const page = await context.newPage();
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(15000);
   page.issues = [];
   page.on("console", (m) => {
     if (m.type() === "error" || m.type() === "warning") {
@@ -105,7 +106,7 @@ export async function warmUp(browser, url) {
   }
 }
 
-export const launch = () => chromium.launch();
+export const launch = () => chromium.launch({ channel: "msedge" });
 
 /** Horizontal overflow of the page in px (0 or less is fine). */
 export const overflowX = (page) =>

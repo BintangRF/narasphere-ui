@@ -111,7 +111,7 @@ export async function readXlsx(buffer) {
     while (list.length && list[list.length - 1].every((v) => v === ""))
       list.pop();
     sheets.push({
-      name: s.attrs.name ?? `Sheet ${sheets.length + 1}`,
+      name: s.attrs.name ?? "",
       rows: list,
       truncated,
     });

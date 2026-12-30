@@ -3,8 +3,8 @@ import { Pagination } from "narasphere-ui";
 
 const items = Array.from({ length: 47 }, (_, i) => `Invoice INV-${1001 + i}`);
 
-// Give total and pageSize and it counts the pages. pageSizes adds the "Rows
-// per page" choice, showSummary the "21 to 30 of 47".
+// Give total and pageSize and it counts the pages. pageSizes adds the choice of
+// rows per page, showSummary the "21–30 / 47".
 export default function PaginationRows() {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);

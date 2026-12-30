@@ -525,7 +525,8 @@ export const displayDocs = [
           page. In an app, leave those out. Put a{" "}
           <a href="#/components/nav-menu">NavMenu</a> in <code>sidebar</code>;
           change the sidebar width with <code>sidebarClassName</code> (
-          <code>w-72</code>).
+          <code>w-72</code>). The sidebar has no padding, so wrap the content (
+          <code>p-3</code>) if you want space around it.
         </p>
       </>
     ),
@@ -579,7 +580,8 @@ export const displayDocs = [
       {
         name: "sidebarClassName",
         type: `string`,
-        description: "Classes for the sidebar (the width is w-64).",
+        description:
+          "Classes for the sidebar (the width is w-64). It has no padding: add it here (p-3) or on your own content. The drawer has none either.",
       },
       {
         name: "headerClassName",
@@ -1979,24 +1981,32 @@ export const displayDocs = [
         name: "pageSizes",
         type: "number[]",
         description:
-          "The sizes to choose from, for example [10, 25, 50]. Shows the Rows per page choice. Nothing is shown without it.",
+          "The sizes to choose from, for example [10, 25, 50]. Shows a choice of rows per page. Nothing is shown without it.",
       },
       {
         name: "showSummary",
         type: "boolean",
         default: "false",
-        description: 'Shows the row range, "21 to 30 of 47". Needs total.',
+        description: 'Shows the row range, "21–30 / 47". Needs total.',
       },
       {
         name: "getSummary",
         type: "({ from, to, total }) => ReactNode",
-        description: "The summary text, to translate it or word it your way.",
+        default: '"21–30 / 47"',
+        description: "The summary text, to word it your way.",
       },
       {
         name: "pageSizeLabel",
         type: "string",
+        description:
+          "Text next to the page size choice. Nothing is shown without it.",
+      },
+      {
+        name: "pageSizeAriaLabel",
+        type: "string",
         default: '"Rows per page"',
-        description: "The name of the page size choice.",
+        description:
+          "Name of the choice for screen readers, when there is no pageSizeLabel.",
       },
       {
         name: "page",

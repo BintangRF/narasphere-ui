@@ -160,7 +160,7 @@ export function rangeTitle(view, date, locale, weekStartsOn = 1) {
   const f = fmt(opts);
   return typeof f.formatRange === "function"
     ? f.formatRange(days[0], days[6])
-    : `${f.format(days[0])} to ${f.format(days[6])}`;
+    : `${f.format(days[0])} – ${f.format(days[6])}`;
 }
 
 /** Minutes from midnight at a vertical position in a day column, rounded to `step`. */

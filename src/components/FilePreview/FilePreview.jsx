@@ -14,6 +14,7 @@ import Tabs from "../Tabs";
 import { readDocx } from "./docx";
 import { kindOf, nameFromPath } from "./kinds";
 import { readCsv, readXlsx } from "./sheets";
+import { mergeLabels, useSharedLabels } from "../../lib/labels";
 
 const DEFAULT_LABELS = {
   loading: "Loading preview",
@@ -31,6 +32,7 @@ const DEFAULT_LABELS = {
   textCut: (limit) => `Showing the first ${limit} of the file.`,
   rowsCut: (rows) => `Showing the first ${rows} rows.`,
   blocksCut: "Showing the first part of the document.",
+  sheet: (n) => `Sheet ${n}`,
 };
 
 // Files that are read and drawn here (the others go to the browser as they are).
@@ -333,7 +335,7 @@ function Sheets({ data, labels, name }) {
       className="flex h-full flex-col gap-2 p-2 [&>[role=tabpanel]]:min-h-0 [&>[role=tabpanel]]:flex-1 [&>[role=tabpanel]]:overflow-auto [&>[role=tabpanel]]:p-0"
       items={sheets.map((s, i) => ({
         value: String(i),
-        label: s.name || `Sheet ${i + 1}`,
+        label: s.name || labels.sheet(i + 1),
         content: <Grid sheet={s} labels={labels} name={name} inTabs />,
       }))}
     />
@@ -398,7 +400,11 @@ const FilePreview = /* @__PURE__ */ forwardRef(function FilePreview(
   },
   ref,
 ) {
-  const labels = useMemo(() => ({ ...DEFAULT_LABELS, ...custom }), [custom]);
+  const shared = useSharedLabels("FilePreview");
+  const labels = useMemo(
+    () => mergeLabels(DEFAULT_LABELS, shared, custom),
+    [shared, custom],
+  );
   const blob =
     typeof Blob !== "undefined" && file instanceof Blob ? file : null;
   const shownName = name ?? file?.name ?? nameFromPath(src);

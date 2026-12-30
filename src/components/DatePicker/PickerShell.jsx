@@ -48,6 +48,7 @@ const PickerShell = /* @__PURE__ */ forwardRef(function PickerShell(
     onClear,
     onBlur,
     popoverLabel,
+    clearLabel,
     hidden,
     onOpenChange,
     onClick,
@@ -153,7 +154,7 @@ const PickerShell = /* @__PURE__ */ forwardRef(function PickerShell(
           {showClear && (
             <button
               type="button"
-              aria-label="Clear"
+              aria-label={clearLabel}
               onClick={() => {
                 onClear?.();
                 triggerRef.current?.focus();
@@ -170,10 +171,7 @@ const PickerShell = /* @__PURE__ */ forwardRef(function PickerShell(
             ref={panelRef}
             role="dialog"
             aria-label={popoverLabel}
-            style={{
-              left: placement.offset ?? undefined,
-              maxHeight: placement.maxHeight ?? undefined,
-            }}
+            style={{ maxHeight: placement.maxHeight ?? undefined }}
             // Never taller than the screen (phones in landscape, large text): scroll inside instead.
             className={cn(
               popoverClass(placement),

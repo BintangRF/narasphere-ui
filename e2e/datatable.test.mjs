@@ -81,7 +81,7 @@ test(
     const box = boxOf(table);
     const search = box.getByRole("searchbox", { name: "Search" });
     await search.fill("jose");
-    await box.getByText("1 to 10 of 137").waitFor({ state: "detached" });
+    await box.getByText("1–10 / 137").waitFor({ state: "detached" });
     const names = await texts(column(table, 1));
     assert.ok(names.length > 0);
     assert.ok(
@@ -98,7 +98,7 @@ test(
     await search.fill("zzzz");
     await box.getByText("No results").waitFor();
     await box.getByRole("button", { name: "Clear filters" }).click();
-    await box.getByText("1 to 10 of 137").waitFor();
+    await box.getByText("1–10 / 137").waitFor();
     assert.equal(await search.inputValue(), "");
   }),
 );
@@ -115,13 +115,13 @@ test(
     await panel.getByLabel("Amount, minimum").fill("500");
     await panel.getByLabel("Customer").fill("an");
     // Nothing changes until Apply.
-    await box.getByText("1 to 10 of 137").waitFor();
+    await box.getByText("1–10 / 137").waitFor();
     await panel.getByRole("button", { name: "Apply filters" }).click();
     await panel.waitFor({ state: "detached" });
     const chips = box.getByRole("list", { name: "Active filters" });
     await chips.getByText("Status: Paid").waitFor();
-    await chips.getByText("Amount: from 500").waitFor();
-    await chips.getByText('Customer: contains "an"').waitFor();
+    await chips.getByText("Amount: ≥ 500").waitFor();
+    await chips.getByText('Customer: "an"').waitFor();
     assert.ok(
       await box.getByRole("button", { name: /^Filters \(3\)/ }).isVisible(),
     );
@@ -134,9 +134,9 @@ test(
     // The panel starts from what is applied, and a chip removes one filter.
     await chips.getByRole("button", { name: /Status/ }).click();
     await chips.getByText("Status: Paid").waitFor({ state: "detached" });
-    assert.ok(await chips.getByText("Amount: from 500").isVisible());
+    assert.ok(await chips.getByText("Amount: ≥ 500").isVisible());
     await chips.getByRole("button", { name: "Clear all" }).click();
-    await box.getByText("1 to 10 of 137").waitFor();
+    await box.getByText("1–10 / 137").waitFor();
   }),
 );
 
@@ -155,7 +155,7 @@ test(
     await panel.getByLabel("Date, to").fill("2026-02-28");
     await panel.getByLabel("Shipped").selectOption("false");
     await panel.getByRole("button", { name: "Apply filters" }).click();
-    await box.getByText("Date: 2026-02-01 to 2026-02-28").waitFor();
+    await box.getByText("Date: 2026-02-01 – 2026-02-28").waitFor();
     await box.getByText("Shipped: No").waitFor();
     for (const d of await texts(column(table, 3)))
       assert.ok(d >= "2026-02-01" && d <= "2026-02-28", d);
@@ -239,18 +239,18 @@ test(
   withPage("/components/data-table", async (page) => {
     const table = tableOf(page, "Orders");
     const box = boxOf(table);
-    await box.getByText("1 to 10 of 137").waitFor();
+    await box.getByText("1–10 / 137").waitFor();
     await box.getByRole("button", { name: "Page 3" }).click();
-    await box.getByText("21 to 30 of 137").waitFor();
+    await box.getByText("21–30 / 137").waitFor();
     assert.equal(await table.locator("tbody tr[data-row-id]").count(), 10);
     await box
       .getByRole("combobox", { name: "Rows per page" })
       .selectOption("50");
     // Row 21 is on page 1 at 50 a page.
-    await box.getByText("1 to 50 of 137").waitFor();
+    await box.getByText("1–50 / 137").waitFor();
     assert.equal(await table.locator("tbody tr[data-row-id]").count(), 50);
     await box.getByRole("button", { name: "Page 3" }).click();
-    await box.getByText("101 to 137 of 137").waitFor();
+    await box.getByText("101–137 / 137").waitFor();
     assert.equal(await table.locator("tbody tr[data-row-id]").count(), 37);
   }),
 );
@@ -332,7 +332,7 @@ test("DataTable: a wrong address falls back to the defaults", async () => {
     );
     await page.waitForSelector("h1");
     const table = tableOf(page, "Orders (address bar)");
-    await boxOf(table).getByText("1 to 10 of 137").waitFor();
+    await boxOf(table).getByText("1–10 / 137").waitFor();
     assert.equal(
       await boxOf(table).getByRole("list", { name: "Active filters" }).count(),
       0,
@@ -341,7 +341,7 @@ test("DataTable: a wrong address falls back to the defaults", async () => {
     await page.goto(`${server.url}/?orders.page=99#/components/data-table`);
     await page.waitForSelector("h1");
     await boxOf(tableOf(page, "Orders (address bar)"))
-      .getByText("131 to 137 of 137")
+      .getByText("131–137 / 137")
       .waitFor();
     assert.equal(
       new URL(page.url()).searchParams.get("orders.page"),
@@ -358,7 +358,7 @@ test(
   withPage("/components/data-table", async (page) => {
     const table = tableOf(page, "Orders from the server");
     const box = boxOf(table);
-    await box.getByText("1 to 5 of 137").waitFor();
+    await box.getByText("1–5 / 137").waitFor();
     assert.equal(await table.locator("tbody tr[data-row-id]").count(), 5);
 
     // The next page: the old rows stay (dimmed) until the new ones arrive.
@@ -369,14 +369,14 @@ test(
     await page.waitForFunction(
       () => !document.querySelector("[aria-busy=true]"),
     );
-    await box.getByText("6 to 10 of 137").waitFor();
+    await box.getByText("6–10 / 137").waitFor();
 
     // Type twice quickly: only the last answer is shown.
     const search = box.getByRole("searchbox", { name: "Search" });
     await search.fill("budi");
     await page.waitForTimeout(350);
     await search.fill("anna");
-    await box.getByText(/1 to 5 of \d+/).waitFor();
+    await box.getByText(/1–5 \/ \d+/).waitFor();
     await page.waitForTimeout(1500);
     // (The first cell of a row is its checkbox.)
     for (const t of await texts(column(table, 2)))
@@ -410,7 +410,7 @@ test(
     await box.getByText(`${checked} selected`).waitFor();
 
     await box.getByRole("button", { name: "Next page" }).click();
-    await box.getByText("6 to 10 of 137").waitFor();
+    await box.getByText("6–10 / 137").waitFor();
     assert.equal(
       await table.locator("tbody input[type=checkbox]:checked").count(),
       0,
@@ -579,7 +579,7 @@ test(
     const table = tableOf(page, "Large list");
     const box = boxOf(table);
     await table.scrollIntoViewIfNeeded();
-    await box.getByText("1 to 25 of 20000").waitFor();
+    await box.getByText("1–25 / 20000").waitFor();
 
     const timed = async (action, done) => {
       const start = Date.now();
@@ -601,14 +601,14 @@ test(
     const search = await timed(
       () =>
         box.getByRole("searchbox", { name: "Search" }).fill("customer 1999"),
-      () => box.getByText("of 20000").waitFor({ state: "detached" }),
+      () => box.getByText("/ 20000").waitFor({ state: "detached" }),
     );
     assert.ok(search < 3000, `search took ${search} ms`);
     const found = await table.locator("tbody tr[data-row-id]").count();
     assert.ok(found > 0 && found < 25, `found ${found} rows`);
     // Only a page is in the page's DOM.
     await box.getByRole("searchbox", { name: "Search" }).fill("");
-    await box.getByText("of 20000").waitFor();
+    await box.getByText("/ 20000").waitFor();
     assert.equal(await table.locator("tbody tr[data-row-id]").count(), 25);
   }),
 );
@@ -618,7 +618,7 @@ test(
   withPage("/components/data-table", async (page) => {
     const table = tableOf(page, "Orders from the server");
     const box = boxOf(table);
-    await box.getByText("1 to 5 of 137").waitFor();
+    await box.getByText("1–5 / 137").waitFor();
     const main = page.getByRole("main");
     // Another page's answer fails (the switch is in the box that holds this one).
     await box.locator("xpath=..").getByLabel("Make the API fail").check();
@@ -626,7 +626,7 @@ test(
     await box.getByText("The server did not answer.").waitFor();
     assert.equal(await table.locator("tbody tr[data-row-id]").count(), 0);
     await box.locator("xpath=..").getByLabel("Make the API fail").uncheck();
-    await box.getByText("1 to 5 of 137").waitFor();
+    await box.getByText("1–5 / 137").waitFor();
     await table.locator("tbody tr[data-row-id]").first().waitFor();
     assert.equal(await main.getByRole("alert").count(), 0);
   }),
@@ -703,7 +703,7 @@ test(
     const table = tableOf(page, "Large list");
     const box = boxOf(table);
     await table.scrollIntoViewIfNeeded();
-    await box.getByText("1 to 25 of 20000").waitFor();
+    await box.getByText("1–25 / 20000").waitFor();
     const size = box.getByRole("combobox", { name: "Rows per page" });
     assert.deepEqual(await size.locator("option").allTextContents(), [
       "25",
@@ -711,7 +711,7 @@ test(
       "500",
     ]);
     await size.selectOption("500");
-    await box.getByText("1 to 500 of 20000").waitFor();
+    await box.getByText("1–500 / 20000").waitFor();
     assert.equal(await table.locator("tbody tr[data-row-id]").count(), 500);
   }),
 );

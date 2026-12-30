@@ -2,6 +2,7 @@ import { forwardRef } from "react";
 import { cn } from "../../lib/cn";
 import { SpinnerIcon } from "../../lib/icons";
 import { statusStyle } from "../../lib/tone";
+import { useLabels } from "../../lib/labels";
 
 // The wrapper has the size and the icon fills it, so `size-*` in `className`
 // resizes the spinner.
@@ -21,7 +22,7 @@ const sizing = "max-sm:size-5 sm:size-6";
  */
 const Spinner = /* @__PURE__ */ forwardRef(function Spinner(
   {
-    label = "Loading",
+    label: labelProp,
     color,
     className = "",
 
@@ -30,6 +31,11 @@ const Spinner = /* @__PURE__ */ forwardRef(function Spinner(
   },
   ref,
 ) {
+  const { label } = useLabels(
+    "Spinner",
+    { label: "Loading" },
+    { label: labelProp },
+  );
   return (
     <span
       ref={ref}

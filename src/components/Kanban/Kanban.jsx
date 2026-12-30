@@ -18,6 +18,7 @@ import {
   moveCard,
   nearestColumn,
 } from "../Sortable/order";
+import { useLabels, useLocale } from "../../lib/labels";
 
 const cleanColumns = (columns) =>
   (Array.isArray(columns) ? columns : []).filter(isItem).map((col) => ({
@@ -65,9 +66,9 @@ const Kanban = /* @__PURE__ */ forwardRef(function Kanban(
     renderCard,
     bareCards = false,
     renderColumnHeader,
-    emptyText = "No cards",
+    emptyText,
     getLabel = (card) => String(card.title ?? card.label ?? card.id),
-    handleLabel = (card) => `Move ${getLabel(card)}`,
+    handleLabel,
     announcements,
     className = "",
     columnClassName = "",
@@ -78,7 +79,20 @@ const Kanban = /* @__PURE__ */ forwardRef(function Kanban(
   },
   ref,
 ) {
-  const say = { ...defaultAnnouncements, ...announcements };
+  const t = useLabels(
+    "Kanban",
+    {
+      emptyText: "No cards",
+      handleLabel: (card) => `Move ${getLabel(card)}`,
+    },
+    { emptyText, handleLabel },
+  );
+  const say = {
+    ...defaultAnnouncements,
+    ...t.announcements,
+    ...announcements,
+  };
+  const locale = useLocale();
   const clean = useMemo(() => cleanColumns(columns), [columns]);
   const [drag, setDrag] = useState(null); // { id, mode, columns }
   const [message, setMessage] = useState("");
@@ -253,7 +267,7 @@ const Kanban = /* @__PURE__ */ forwardRef(function Kanban(
             >
               {col.items.length === 0 && (
                 <li className="m-0 list-none rounded-[0.5rem] border border-dashed border-(--ui-border) py-4 text-center max-sm:text-xs sm:text-sm text-(--ui-fg-muted)">
-                  {emptyText}
+                  {t.emptyText}
                 </li>
               )}
               {col.items.map((card) => {
@@ -267,7 +281,7 @@ const Kanban = /* @__PURE__ */ forwardRef(function Kanban(
                       if (node) handles.current.set(card.id, node);
                       else handles.current.delete(card.id);
                     }}
-                    aria-label={handleLabel(card)}
+                    aria-label={t.handleLabel(card)}
                     aria-pressed={dragging ? "true" : "false"}
                     onPointerDown={(e) => pickUp(e, card)}
                     onKeyDown={(e) => onKeyDown(e, card)}
@@ -282,7 +296,7 @@ const Kanban = /* @__PURE__ */ forwardRef(function Kanban(
                     <Grip className="size-4" />
                   </button>
                 );
-                const content = cardContent(card);
+                const content = cardContent(card, locale);
                 const drawn = renderCard
                   ? renderCard(card, {
                       column: col,

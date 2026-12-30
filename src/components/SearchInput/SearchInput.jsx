@@ -9,6 +9,7 @@ import {
 } from "../../lib/hooks";
 import { SearchIcon, XIcon } from "../../lib/icons";
 import { iconButtonClass } from "../../lib/styles";
+import { useLabels } from "../../lib/labels";
 
 /**
  * Search field with icon, clear button and debounced `onSearch`.
@@ -25,13 +26,19 @@ const SearchInput = /* @__PURE__ */ forwardRef(function SearchInput(
     defaultValue,
     onChange,
     onKeyDown,
-    placeholder = "Search…",
+    placeholder,
+    clearLabel,
     disabled,
     className,
     ...props
   },
   ref,
 ) {
+  const t = useLabels(
+    "SearchInput",
+    { placeholder: "Search…", clearLabel: "Clear search" },
+    { placeholder, clearLabel },
+  );
   const inputRef = useRef(null);
   const mergedRef = useMergedRef(ref, inputRef);
   const [text, setText] = useState(String(value ?? defaultValue ?? ""));
@@ -75,7 +82,7 @@ const SearchInput = /* @__PURE__ */ forwardRef(function SearchInput(
       type="search"
       role="searchbox"
       autoComplete="off"
-      placeholder={placeholder}
+      placeholder={t.placeholder}
       disabled={disabled}
 
       value={value === undefined ? undefined : (value ?? "")}
@@ -88,7 +95,7 @@ const SearchInput = /* @__PURE__ */ forwardRef(function SearchInput(
           <button
             type="button"
             onClick={clear}
-            aria-label="Clear search"
+            aria-label={t.clearLabel}
             className={iconButtonClass}
           >
             <XIcon />

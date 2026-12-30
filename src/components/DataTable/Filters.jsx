@@ -9,7 +9,7 @@ import { optionLabel } from "./filterDefs.js";
 const asText = (v) => (v === undefined || v === null ? "" : String(v));
 
 /** The control of one column filter. Built-in types are here; others bring theirs. */
-function FilterControl({ column, value, onChange, id }) {
+function FilterControl({ column, value, onChange, id, labels }) {
   const def = column.filterDef;
   const label = typeof column.header === "string" ? column.header : column.key;
 
@@ -22,6 +22,7 @@ function FilterControl({ column, value, onChange, id }) {
         onChange={onChange}
         column={column}
         label={label}
+        labels={labels}
       />
     );
   }
@@ -33,7 +34,7 @@ function FilterControl({ column, value, onChange, id }) {
         value={asText(value)}
         onChange={(e) => onChange(e.target.value)}
         options={[
-          { value: "", label: column.filterAllLabel ?? "All" },
+          { value: "", label: column.filterAllLabel ?? labels.all },
           ...(column.filterOptions ?? []).map((o) => ({
             value: String(o.value),
             label: String(o.label ?? o.value),
@@ -54,9 +55,9 @@ function FilterControl({ column, value, onChange, id }) {
           )
         }
         options={[
-          { value: "", label: column.filterAllLabel ?? "All" },
-          { value: "true", label: column.trueLabel ?? "Yes" },
-          { value: "false", label: column.falseLabel ?? "No" },
+          { value: "", label: column.filterAllLabel ?? labels.all },
+          { value: "true", label: column.trueLabel ?? labels.yes },
+          { value: "false", label: column.falseLabel ?? labels.no },
         ]}
       />
     );
@@ -77,16 +78,16 @@ function FilterControl({ column, value, onChange, id }) {
             id={id}
             type="number"
             inputMode="decimal"
-            aria-label={`${label}, ${column.minLabel ?? "minimum"}`}
-            placeholder={column.minLabel ?? "Min"}
+            aria-label={`${label}, ${column.minLabel ?? labels.minimum}`}
+            placeholder={column.minLabel ?? labels.min}
             value={asText(range.min)}
             onChange={(e) => set("min", e.target.value)}
           />
           <Input
             type="number"
             inputMode="decimal"
-            aria-label={`${label}, ${column.maxLabel ?? "maximum"}`}
-            placeholder={column.maxLabel ?? "Max"}
+            aria-label={`${label}, ${column.maxLabel ?? labels.maximum}`}
+            placeholder={column.maxLabel ?? labels.max}
             value={asText(range.max)}
             onChange={(e) => set("max", e.target.value)}
           />
@@ -165,6 +166,7 @@ export function FilterDialog({ trigger, columns, filters, onApply, labels }) {
             column={col}
             value={draft[col.key]}
             onChange={(v) => set(col.key, v)}
+            labels={labels}
           />
         ))}
       </form>
@@ -191,7 +193,7 @@ export function ActiveFilters({
       const name = typeof c.header === "string" ? c.header : c.key;
       return {
         key: c.key,
-        text: `${name}: ${c.filterDef.summary ? c.filterDef.summary(filters[c.key], c) : optionLabel(c, filters[c.key])}`,
+        text: `${name}: ${c.filterDef.summary ? c.filterDef.summary(filters[c.key], c, labels) : optionLabel(c, filters[c.key])}`,
       };
     });
   const count = items.length + (search ? 1 : 0);

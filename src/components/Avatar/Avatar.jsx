@@ -3,15 +3,23 @@ import { accent } from "../../lib/accent";
 import { cn } from "../../lib/cn";
 import { UserIcon } from "../../lib/icons";
 import { initials } from "./initials";
+import { useLabels } from "../../lib/labels";
 
 const sizing = "max-sm:size-9 max-sm:text-xs sm:size-10 sm:text-sm";
 
-// The colour of the presence dot, and the words a screen reader hears.
+// The colour of the presence dot.
 const presence = {
-  online: ["bg-(--ui-success)", "Online"],
-  away: ["bg-(--ui-warning)", "Away"],
-  busy: ["bg-(--ui-danger)", "Busy"],
-  offline: ["bg-(--ui-fg-subtle)", "Offline"],
+  online: "bg-(--ui-success)",
+  away: "bg-(--ui-warning)",
+  busy: "bg-(--ui-danger)",
+  offline: "bg-(--ui-fg-subtle)",
+};
+// The words a screen reader hears.
+const presenceLabels = {
+  online: "Online",
+  away: "Away",
+  busy: "Busy",
+  offline: "Offline",
 };
 
 /**
@@ -53,6 +61,7 @@ const Avatar = /* @__PURE__ */ forwardRef(function Avatar(
   const letters = initials(name);
   const square = shape === "square";
   const accessibleName = alt ?? name;
+  const t = useLabels("Avatar", presenceLabels);
 
   return (
     <span
@@ -93,10 +102,10 @@ const Avatar = /* @__PURE__ */ forwardRef(function Avatar(
       {dot && (
         <span
           role="img"
-          aria-label={statusLabel ?? dot[1]}
+          aria-label={statusLabel ?? t[status]}
           className={cn(
             "absolute right-0 bottom-0 box-border size-2.5 rounded-full ring-2 ring-(--ui-bg)",
-            dot[0],
+            dot,
           )}
         />
       )}

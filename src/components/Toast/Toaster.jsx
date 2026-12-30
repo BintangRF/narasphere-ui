@@ -21,6 +21,7 @@ import {
   removeToast,
   subscribe,
 } from "./toastStore";
+import { useLabels } from "../../lib/labels";
 
 const placeNames = Object.keys(positions);
 
@@ -233,9 +234,9 @@ const Toaster = /* @__PURE__ */ forwardRef(function Toaster(
     duration = 4000,
     limit = 5,
     closeButton = true,
-    closeLabel = "Close",
+    closeLabel,
     timer = false,
-    label = "Notifications",
+    label,
     className = "",
 
     style,
@@ -245,6 +246,11 @@ const Toaster = /* @__PURE__ */ forwardRef(function Toaster(
 ) {
   const toasts = useSyncExternalStore(subscribe, getToasts, getServerToasts);
   const [paused, hold] = useHolds();
+  const words = useLabels(
+    "Toaster",
+    { closeLabel: "Close", label: "Notifications" },
+    { closeLabel, label },
+  );
   const fallback = positions[position] ? position : "bottom-right";
 
   // More than `limit` on screen: the oldest ones leave.
@@ -266,7 +272,7 @@ const Toaster = /* @__PURE__ */ forwardRef(function Toaster(
     <div
       ref={ref}
       role="region"
-      aria-label={label}
+      aria-label={words.label}
       aria-live="polite"
       // Stays where it is when a dialog hides the page scrollbar (see Dialog).
       style={{ right: "var(--ui-scroll-gap, 0rem)", ...style }}
@@ -304,7 +310,7 @@ const Toaster = /* @__PURE__ */ forwardRef(function Toaster(
                   toast={t}
                   duration={duration}
                   closeButton={closeButton}
-                  closeLabel={closeLabel}
+                  closeLabel={words.closeLabel}
                   timer={timer}
                   paused={paused}
                   hold={hold}

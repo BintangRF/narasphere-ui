@@ -117,6 +117,20 @@ export function useDebouncedCallback(fn, delay = 300) {
 }
 
 /**
+ * Moves a panel to the browser's top layer, where a parent that scrolls or
+ * hides its overflow (a table, a dialog) cannot cut it off. The panel stays
+ * where it is in the DOM, so clicks outside, focus and colors work as before.
+ * False without the Popover API: the panel then stays `position: absolute`.
+ */
+function toTopLayer(panel) {
+  if (typeof panel.showPopover !== "function") return false;
+  panel.setAttribute("popover", "manual");
+  panel.setAttribute("data-ns-popup", "");
+  if (!panel.matches(":popover-open")) panel.showPopover();
+  return true;
+}
+
+/**
  * Where a floating panel fits next to its anchor:
  *   side  "bottom" | "top"  (above when there isn't room below)
  *   align "start"  | "end"  (right-aligned when it would leave the viewport on the right)
@@ -128,7 +142,8 @@ export function useDebouncedCallback(fn, delay = 300) {
  * resize, scroll and content changes while open. Lengths are returned in rem.
  *
  * The panel's own max-height (if any) goes in `data-max-height`, so its natural
- * height can be measured without the limit this hook adds.
+ * height can be measured without the limit this hook adds. `data-align="end"`
+ * asks for the right edges to line up, `data-stretch` for the anchor's width.
  */
 export function usePlacement(anchorRef, panelRef, open) {
   const [placement, setPlacement] = useState({
@@ -148,6 +163,18 @@ export function usePlacement(anchorRef, panelRef, open) {
       // would lift its max-height for a moment and reset the scroll position.
       if (e?.type === "scroll" && panel.contains(e.target)) return;
       const a = anchor.getBoundingClientRect();
+      const rootSize =
+        parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const rem = (pixels) => `${pixels / rootSize}rem`;
+      const fixed = toTopLayer(panel);
+      if (fixed) {
+        // Measured from the top left corner: close to the right edge a fixed
+        // box would wrap its own content.
+        panel.style.position = "fixed";
+        panel.style.inset = "0 auto auto 0";
+        if (panel.dataset.stretch !== undefined)
+          panel.style.width = rem(a.width);
+      }
       const style = getComputedStyle(panel);
       const gap = parseFloat(style.marginTop) + parseFloat(style.marginBottom);
       // Natural height: with the panel's own max-height, without ours.
@@ -162,33 +189,35 @@ export function usePlacement(anchorRef, panelRef, open) {
       const below = window.innerHeight - a.bottom;
       const above = a.top;
       const side = below < height && above > below ? "top" : "bottom";
-      const rootSize =
-        parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       const margin = 0.5 * rootSize;
       const room = (side === "top" ? above : below) - gap - margin;
       const maxHeight =
-        height > room + gap
-          ? `${Math.max(room, 4 * rootSize) / rootSize}rem`
-          : null;
+        height > room + gap ? rem(Math.max(room, 4 * rootSize)) : null;
       // Left-aligned if it fits, else right-aligned, else shifted just enough
       // to stay 0.5rem inside the viewport (offset expressed in rem).
       let align = "start";
       let offset = null;
+      let left = a.left;
       if (a.left + width > viewportW - margin) {
         if (a.right - width >= margin) align = "end";
         else {
-          const left = Math.max(
-            margin,
-            Math.min(a.left, viewportW - margin - width),
-          );
-          offset = `${(left - a.left) / rootSize}rem`;
+          left = Math.max(margin, Math.min(a.left, viewportW - margin - width));
+          offset = rem(left - a.left);
         }
       }
       // Apply the size right away as well: children's effects (e.g. the
       // calendar focusing a day) run before React re-renders with the new
       // state, and focusing inside a too-tall panel would scroll the page.
       panel.style.maxHeight = maxHeight ?? (panel.dataset.maxHeight || "");
-      panel.style.left = offset ?? "";
+      if (fixed) {
+        if (align === "end" || panel.dataset.align === "end")
+          left = Math.max(margin, a.right - width);
+        const fromBottom = document.documentElement.clientHeight - a.top;
+        panel.style.inset =
+          side === "top"
+            ? `auto auto ${rem(fromBottom)} ${rem(left)}`
+            : `${rem(a.bottom)} auto auto ${rem(left)}`;
+      } else panel.style.left = offset ?? "";
       setPlacement((p) =>
         p.side === side &&
         p.align === align &&
@@ -201,13 +230,20 @@ export function usePlacement(anchorRef, panelRef, open) {
     update();
     window.addEventListener("resize", update);
     window.addEventListener("scroll", update, true);
+    // A fixed panel does not move along by itself: also follow an anchor that
+    // was still animating, or that the layout pushed away.
+    document.addEventListener("transitionend", update, true);
+    document.addEventListener("animationend", update, true);
     // Content can change while open (search results, async options).
     const observer =
       typeof ResizeObserver === "function" ? new ResizeObserver(update) : null;
-    if (panelRef.current) observer?.observe(panelRef.current);
+    for (const el of [panelRef.current, anchorRef.current, document.body])
+      if (el) observer?.observe(el);
     return () => {
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);
+      document.removeEventListener("transitionend", update, true);
+      document.removeEventListener("animationend", update, true);
       observer?.disconnect();
     };
   }, [open, anchorRef, panelRef]);

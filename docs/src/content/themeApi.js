@@ -43,6 +43,11 @@ export const toggleProps = [
     default: "true",
     description: "Show text labels in the segmented variant.",
   },
+  {
+    name: "labels",
+    type: "{ light?, dark?, system?, label?, toLight?, toDark? }",
+    description: "The texts of the toggle, to translate them.",
+  },
   { name: "className", type: "string", description: "Extra classes." },
 ];
 

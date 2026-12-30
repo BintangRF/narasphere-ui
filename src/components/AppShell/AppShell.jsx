@@ -5,6 +5,7 @@ import { useControllableState } from "../../lib/hooks";
 import { MenuIcon } from "../../lib/icons";
 import { iconButtonClass } from "../../lib/styles";
 import Dialog from "../Dialog";
+import { useLabels } from "../../lib/labels";
 
 /**
  * AppShell: the frame of an app page: a sidebar on the left, a header on top
@@ -37,8 +38,8 @@ const AppShell = /* @__PURE__ */ forwardRef(function AppShell(
     sidebarOpen,
     defaultSidebarOpen = false,
     onSidebarOpenChange,
-    menuLabel = "Open menu",
-    skipLabel = "Skip to content",
+    menuLabel,
+    skipLabel,
     className = "",
     sidebarClassName = "",
     headerClassName = "",
@@ -56,6 +57,11 @@ const AppShell = /* @__PURE__ */ forwardRef(function AppShell(
   });
   const mainRef = useRef(null);
   const mainId = useId();
+  const t = useLabels(
+    "AppShell",
+    { menuLabel: "Open menu", skipLabel: "Skip to content" },
+    { menuLabel, skipLabel },
+  );
   const hasSidebar = sidebar != null && sidebar !== false;
   const hasHeader = header != null && header !== false;
 
@@ -75,12 +81,12 @@ const AppShell = /* @__PURE__ */ forwardRef(function AppShell(
         onClick={() => mainRef.current?.focus()}
         className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-2 focus-visible:left-2 focus-visible:z-50 focus-visible:rounded-[0.5rem] focus-visible:border-0 focus-visible:bg-(--ui-primary) focus-visible:px-3 focus-visible:py-2 focus-visible:text-(--ui-primary-fg)"
       >
-        {skipLabel}
+        {t.skipLabel}
       </button>
       {hasSidebar && (
         <aside
           className={cn(
-            "sticky top-0 box-border h-dvh w-64 shrink-0 overflow-y-auto border-0 border-r border-solid border-(--ui-border-subtle) bg-(--ui-bg) p-3 max-lg:hidden",
+            "sticky top-0 box-border h-dvh w-64 shrink-0 overflow-y-auto border-0 border-r border-solid border-(--ui-border-subtle) bg-(--ui-bg) max-lg:hidden",
             sidebarClassName,
           )}
         >
@@ -98,7 +104,7 @@ const AppShell = /* @__PURE__ */ forwardRef(function AppShell(
             {hasSidebar && (
               <button
                 type="button"
-                aria-label={menuLabel}
+                aria-label={t.menuLabel}
                 aria-haspopup="dialog"
                 aria-expanded={open}
                 onClick={() => setOpen(true)}
@@ -129,8 +135,10 @@ const AppShell = /* @__PURE__ */ forwardRef(function AppShell(
           open={open}
           onOpenChange={setOpen}
           placement="left"
-          aria-label={menuLabel}
+          aria-label={t.menuLabel}
           showClose={false}
+          // No padding, like the desktop sidebar: it is the content's own.
+          className="[&>div]:p-0"
         >
           <div
             onClick={(e) => {

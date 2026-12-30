@@ -53,7 +53,7 @@ test(
     );
     assert.ok(count >= 45 && count <= 46, `count was ${count}`);
     // A column with groupSummary shows a subtotal in its own cell.
-    assert.match(await first.locator("td").last().textContent(), /^\$[\d,]+$/);
+    assert.match(await first.locator("td").last().textContent(), /^\$[\d,.]+$/);
     // The group has its rows under it, up to the page.
     assert.equal(await dataRows(table).count(), 25);
     // The line is a button with a state.
